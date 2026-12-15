@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2)
+find_package(Qt6 QUIET COMPONENTS Svg)
 
 qt_standard_project_setup(REQUIRES 6.5)
 qt_policy(SET QTP0001 NEW)
@@ -21,18 +22,24 @@ qt_add_qml_module(appInvernaderoPrototipo
     QML_FILES
         qml/Main.qml
         qml/components/Theme.qml
-        qml/components/BotanicalIcon.qml
+        qml/components/SvgIcon.qml
+        qml/components/RoofSchematic.qml
         qml/components/PrecisionRangeBar.qml
+        qml/components/StyledComboBox.qml
+        qml/components/StepperControl.qml
         qml/components/NavigationRail.qml
+        qml/components/TopBar.qml
         qml/components/GreenhouseCard.qml
         qml/components/ChartCanvas.qml
         qml/views/SupervisionView.qml
+        qml/views/DetalleView.qml
         qml/views/AlarmasView.qml
         qml/views/ControlCalefaccionView.qml
         qml/views/ProgramacionView.qml
         qml/views/HistoricosView.qml
         qml/dialogs/AlarmaCriticaDialog.qml
         qml/dialogs/AccesoSupervisorDialog.qml
+        qml/dialogs/ActuatorControlDialog.qml
         qml/dialogs/CambioBruscoDialog.qml
         qml/dialogs/ConfirmActionDialog.qml
         qml/dialogs/KeypadDialog.qml
@@ -42,6 +49,10 @@ qt_add_qml_module(appInvernaderoPrototipo
 target_link_libraries(appInvernaderoPrototipo
     PRIVATE Qt6::Quick Qt6::QuickControls2
 )
+
+if (TARGET Qt6::Svg)
+    target_link_libraries(appInvernaderoPrototipo PRIVATE Qt6::Svg)
+endif()
 
 include(GNUInstallDirs)
 install(TARGETS appInvernaderoPrototipo

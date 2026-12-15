@@ -4,8 +4,7 @@ import QtQuick.Layouts
 Rectangle {
     id: root
     width: 88
-    color: theme.bgCard
-    border.width: 0
+    color: theme.railBg
 
     Theme { id: theme }
 
@@ -18,7 +17,7 @@ Rectangle {
     signal roleClicked()
     signal helpClicked()
 
-    // Borde derecho sutil
+    // Borde derecho del rail
     Rectangle {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
@@ -29,37 +28,45 @@ Rectangle {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.topMargin: 12
-        anchors.bottomMargin: 12
-        anchors.leftMargin: 6
-        anchors.rightMargin: 6
+        anchors.topMargin: 14
+        anchors.bottomMargin: 14
+        anchors.leftMargin: 7
+        anchors.rightMargin: 7
         spacing: 8
 
-        // Arriba a la izquierda: indicador de ROL muy visible
+        // Arriba a la izquierda: ROL (74x60, verde pino sólido cuando Supervisor)
         Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 54
-            radius: 11
-            color: root.isSupervisor ? theme.pineSoft : "#ECE8DF"
-            border.color: root.isSupervisor ? theme.pineBorder : theme.borderStrong
-            border.width: 1
+            Layout.alignment: Qt.AlignHCenter
+            width: 74
+            height: 60
+            radius: 12
+            color: root.isSupervisor ? theme.pine : theme.cardSoft
+            border.color: root.isSupervisor ? theme.pineDark : theme.borderStrong
+            border.width: 2
 
             Column {
                 anchors.centerIn: parent
                 spacing: 3
-                BotanicalIcon {
+                Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    width: 18
-                    height: 18
-                    iconType: root.isSupervisor ? "shield" : "user"
-                    strokeColor: root.isSupervisor ? theme.pine : theme.textPrimary
+                    text: "ROL"
+                    font.pixelSize: 9
+                    font.bold: true
+                    color: root.isSupervisor ? "#D5E5D9" : theme.textMedium
+                }
+                SvgIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 17
+                    height: 17
+                    iconName: root.isSupervisor ? "key" : "user"
+                    color: root.isSupervisor ? "#FFFFFF" : theme.textStrong
                 }
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: root.isSupervisor ? "Supervisor" : "Operario"
                     font.pixelSize: 11
                     font.bold: true
-                    color: root.isSupervisor ? theme.pine : theme.textPrimary
+                    color: root.isSupervisor ? "#FFFFFF" : theme.textStrong
                 }
             }
 
@@ -72,7 +79,7 @@ Rectangle {
 
         Item { Layout.fillHeight: true }
 
-        // Navegación principal (4 botones >= 48x48 px)
+        // Botones centrales de navegación (72x60)
         Column {
             Layout.fillWidth: true
             spacing: 8
@@ -88,8 +95,8 @@ Rectangle {
                 delegate: Rectangle {
                     required property var modelData
                     readonly property bool isActive: root.currentTab === modelData.idx
-                    width: 74
-                    height: 62
+                    width: 72
+                    height: 60
                     anchors.horizontalCenter: parent.horizontalCenter
                     radius: 12
                     color: isActive ? theme.pineSoft : "transparent"
@@ -98,20 +105,20 @@ Rectangle {
 
                     Column {
                         anchors.centerIn: parent
-                        spacing: 4
-                        BotanicalIcon {
+                        spacing: 5
+                        SvgIcon {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            width: 22
-                            height: 22
-                            iconType: modelData.icon
-                            strokeColor: isActive ? theme.pine : theme.textSecondary
+                            width: 20
+                            height: 20
+                            iconName: modelData.icon
+                            color: isActive ? theme.pine : theme.textMuted
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
                             text: modelData.label
                             font.pixelSize: 11
                             font.bold: isActive
-                            color: isActive ? theme.pine : theme.textSecondary
+                            color: isActive ? theme.pine : theme.textMuted
                         }
                     }
 
@@ -122,30 +129,30 @@ Rectangle {
                         anchors.right: parent.right
                         anchors.topMargin: 5
                         anchors.rightMargin: 6
-                        width: 20
+                        width: 18
                         height: 18
                         radius: 9
-                        color: root.hasCriticalAlarm ? theme.critText : theme.warnText
+                        color: root.hasCriticalAlarm ? theme.critRed : theme.warnAmber
                         Text {
                             anchors.centerIn: parent
                             text: String(root.activeAlarmCount)
-                            font.pixelSize: 10
+                            font.pixelSize: 11
                             font.bold: true
                             color: "#FFFFFF"
                         }
                     }
 
-                    // Candado si Ajustes requiere Supervisor
-                    BotanicalIcon {
+                    // Candado en Ajustes si Operario
+                    SvgIcon {
                         visible: modelData.idx === 2 && !root.isSupervisor
                         anchors.top: parent.top
                         anchors.right: parent.right
                         anchors.topMargin: 6
                         anchors.rightMargin: 7
-                        width: 12
-                        height: 12
-                        iconType: "lock"
-                        strokeColor: theme.textSecondary
+                        width: 11
+                        height: 11
+                        iconName: "lock"
+                        color: "#8A8478"
                     }
 
                     MouseArea {
@@ -159,31 +166,32 @@ Rectangle {
 
         Item { Layout.fillHeight: true }
 
-        // Abajo a la izquierda: Ayuda contextual (?)
+        // Abajo: ? Ayuda (72x48)
         Rectangle {
-            Layout.fillWidth: true
-            Layout.preferredHeight: 48
+            Layout.alignment: Qt.AlignHCenter
+            width: 72
+            height: 48
             radius: 11
-            color: theme.bgCardSoft
+            color: theme.bgCanvas
             border.color: theme.borderDefault
             border.width: 1
 
-            Row {
+            Column {
                 anchors.centerIn: parent
-                spacing: 4
-                BotanicalIcon {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: 16
-                    height: 16
-                    iconType: "help"
-                    strokeColor: theme.textPrimary
+                spacing: 2
+                SvgIcon {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 18
+                    height: 18
+                    iconName: "help"
+                    color: theme.textMedium
                 }
                 Text {
-                    anchors.verticalCenter: parent.verticalCenter
+                    anchors.horizontalCenter: parent.horizontalCenter
                     text: "Ayuda"
-                    font.pixelSize: 12
+                    font.pixelSize: 11
                     font.bold: true
-                    color: theme.textPrimary
+                    color: theme.textMedium
                 }
             }
 

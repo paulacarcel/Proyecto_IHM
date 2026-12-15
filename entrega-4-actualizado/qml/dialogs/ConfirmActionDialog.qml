@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 
@@ -27,69 +26,57 @@ Item {
         opened = true
         forceActiveFocus()
     }
-    function close() {
-        opened = false
-    }
+    function close() { opened = false }
 
-    Rectangle { anchors.fill: parent; color: "#88151412" }
+    Rectangle { anchors.fill: parent; color: "#731C1B19" }
     MouseArea { anchors.fill: parent }
 
     Rectangle {
-        width: 430
-        height: cfCol.implicitHeight + 40
+        width: 440
+        height: cfCol.implicitHeight + 44
         anchors.centerIn: parent
         radius: 16
-        color: theme.bgCard
+        color: theme.cardBg
         border.color: theme.borderStrong
-        border.width: 1.5
+        border.width: 1
 
         ColumnLayout {
             id: cfCol
             anchors.fill: parent
-            anchors.margins: 20
+            anchors.margins: 22
             spacing: 14
 
             Text {
                 Layout.fillWidth: true
                 text: root.titleText
-                font.family: theme.fontSerif
-                font.pixelSize: 18
-                font.bold: true
-                color: theme.textPrimary
+                font.pixelSize: 18; font.bold: true; color: theme.textPrimary
                 wrapMode: Text.WordWrap
             }
 
             Text {
                 Layout.fillWidth: true
                 text: root.bodyText
-                font.pixelSize: 14
-                color: theme.textPrimary
+                textFormat: Text.RichText
+                font.pixelSize: 14; color: "#4A4842"
                 wrapMode: Text.WordWrap
             }
 
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10
-
-                Button {
-                    Layout.fillWidth: true
-                    implicitHeight: 46
-                    text: "Cancelar"
-                    background: Rectangle { radius: 10; color: theme.bgCardSoft; border.color: theme.borderStrong }
-                    contentItem: Text { text: parent.text; font.pixelSize: 13; font.bold: true; color: theme.textPrimary; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                    onClicked: root.close()
+                Rectangle {
+                    Layout.fillWidth: true; implicitHeight: 48; radius: 11
+                    color: theme.secondaryBg; border.color: theme.borderStrong; border.width: 1
+                    Text { anchors.centerIn: parent; text: "Cancelar"; font.pixelSize: 14; font.bold: true; color: theme.textPrimary }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.close() }
                 }
-
-                Button {
-                    Layout.fillWidth: true
-                    implicitHeight: 46
-                    text: root.confirmLabel
-                    background: Rectangle { radius: 10; color: theme.pine }
-                    contentItem: Text { text: parent.text; font.pixelSize: 13; font.bold: true; color: "#FFFFFF"; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                    onClicked: {
-                        var t = root.actionTag
-                        root.close()
-                        root.accepted(t)
+                Rectangle {
+                    Layout.fillWidth: true; implicitHeight: 48; radius: 11
+                    color: theme.pine
+                    Text { anchors.centerIn: parent; text: root.confirmLabel; font.pixelSize: 14; font.bold: true; color: "#FFFFFF" }
+                    MouseArea {
+                        anchors.fill: parent; cursorShape: Qt.PointingHandCursor
+                        onClicked: { var t = root.actionTag; root.close(); root.accepted(t) }
                     }
                 }
             }

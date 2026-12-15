@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 
@@ -26,23 +25,17 @@ Item {
         opened = false
     }
 
-    Rectangle {
-        anchors.fill: parent
-        color: "#88151412"
-    }
-
-    MouseArea {
-        anchors.fill: parent
-    }
+    Rectangle { anchors.fill: parent; color: "#731C1B19" }
+    MouseArea { anchors.fill: parent }
 
     Rectangle {
-        width: 470
+        width: 520
         height: cardCol.implicitHeight + 44
         anchors.centerIn: parent
         radius: 16
-        color: theme.bgCard
-        border.color: theme.critText
-        border.width: 2.5
+        color: theme.cardBg
+        border.color: theme.critRed
+        border.width: 2
 
         ColumnLayout {
             id: cardCol
@@ -53,75 +46,40 @@ Item {
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 12
-
                 Rectangle {
-                    width: 44
-                    height: 44
-                    radius: 12
-                    color: theme.critBg
-                    border.color: theme.critBorder
-                    BotanicalIcon {
-                        anchors.centerIn: parent
-                        width: 24
-                        height: 24
-                        iconType: "alarm"
-                        strokeColor: theme.critText
-                    }
+                    width: 48; height: 48; radius: 12
+                    color: theme.critRed
+                    Text { anchors.centerIn: parent; text: "!"; font.pixelSize: 24; font.bold: true; color: "#FFFFFF" }
                 }
-
                 Column {
                     Layout.fillWidth: true
                     spacing: 2
-                    Text {
-                        text: "ALARMA CRÍTICA · HELADA"
-                        font.pixelSize: 18
-                        font.bold: true
-                        color: theme.critText
-                    }
-                    Text {
-                        text: "Invernadero 2 (Lechuga) · 04:12 · Señal persistente"
-                        font.pixelSize: 12
-                        color: theme.textSecondary
-                    }
+                    Text { text: "ALARMA CRÍTICA · HELADA"; font.pixelSize: 18; font.bold: true; color: theme.critText }
+                    Text { text: "Invernadero 2 (Lechuga) · 04:12 · Aviso sonoro persistente"; font.pixelSize: 13; font.bold: true; color: "#6B665C" }
                 }
             }
 
             Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: infoCol.implicitHeight + 20
-                radius: 11
-                color: theme.critBg
-                border.color: theme.critBorder
+                Layout.fillWidth: true; Layout.preferredHeight: c1.implicitHeight + 18; radius: 10; color: theme.cardSoft
+                Column { id: c1; anchors.fill: parent; anchors.margins: 10; spacing: 2
+                    Text { text: "CAUSA"; font.pixelSize: 11; font.bold: true; color: theme.textMuted }
+                    Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: theme.textPrimary; textFormat: Text.RichText; text: "Temperatura interior (<b>1,8 °C</b>) bajo el mínimo seguro (5,0 °C)." }
+                }
+            }
 
-                Column {
-                    id: infoCol
-                    anchors.fill: parent
-                    anchors.margins: 10
-                    spacing: 5
-                    Text {
-                        width: parent.width
-                        wrapMode: Text.WordWrap
-                        text: "<b>Causa:</b> la temperatura interior (1,8 °C) ha caído por debajo del mínimo seguro (5,0 °C)."
-                        textFormat: Text.RichText
-                        font.pixelSize: 12
-                        color: theme.textPrimary
-                    }
-                    Text {
-                        width: parent.width
-                        wrapMode: Text.WordWrap
-                        text: "<b>Riesgo:</b> pérdida de cosecha de lechuga por congelación."
-                        textFormat: Text.RichText
-                        font.pixelSize: 12
-                        color: theme.textPrimary
-                    }
-                    Text {
-                        width: parent.width
-                        wrapMode: Text.WordWrap
-                        text: "<b>Acción recomendada:</b> activar la calefacción de emergencia."
-                        textFormat: Text.RichText
-                        font.pixelSize: 12
-                        color: theme.textPrimary
-                    }
+            Rectangle {
+                Layout.fillWidth: true; Layout.preferredHeight: c2.implicitHeight + 18; radius: 10; color: theme.cardSoft
+                Column { id: c2; anchors.fill: parent; anchors.margins: 10; spacing: 2
+                    Text { text: "RIESGO"; font.pixelSize: 11; font.bold: true; color: theme.textMuted }
+                    Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: theme.textPrimary; text: "Pérdida de cosecha por helada." }
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true; Layout.preferredHeight: c3.implicitHeight + 18; radius: 10; color: theme.critBannerBg
+                Column { id: c3; anchors.fill: parent; anchors.margins: 10; spacing: 2
+                    Text { text: "ACCIÓN RECOMENDADA"; font.pixelSize: 11; font.bold: true; color: theme.critText }
+                    Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: theme.textPrimary; text: "Reconocer la alarma y activar la calefacción de emergencia." }
                 }
             }
 
@@ -129,61 +87,35 @@ Item {
                 Layout.fillWidth: true
                 spacing: 10
 
-                Button {
-                    Layout.fillWidth: true
-                    implicitHeight: 48
-                    text: root.acknowledged ? "Reconocida" : "1. Reconocer"
-                    background: Rectangle {
-                        radius: 10
-                        color: root.acknowledged ? theme.pineSoft : theme.bgCardSoft
-                        border.color: root.acknowledged ? theme.pineBorder : theme.borderStrong
-                        border.width: 1.5
-                    }
-                    contentItem: Text {
-                        text: parent.text
-                        font.pixelSize: 14
-                        font.bold: true
-                        color: root.acknowledged ? theme.pine : theme.textPrimary
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    onClicked: {
-                        root.acknowledged = true
-                        root.alarmAcknowledged()
+                Rectangle {
+                    Layout.fillWidth: true; Layout.preferredWidth: 45; implicitHeight: 48; radius: 11
+                    opacity: root.acknowledged ? 0.42 : 1.0
+                    color: theme.secondaryBg; border.color: theme.borderStrong; border.width: 1
+                    Text { anchors.centerIn: parent; text: root.acknowledged ? "Reconocida" : "Reconocer alarma"; font.pixelSize: 14; font.bold: true; color: theme.textPrimary }
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: !root.acknowledged
+                        cursorShape: !root.acknowledged ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: { root.acknowledged = true; root.alarmAcknowledged() }
                     }
                 }
 
-                Button {
-                    Layout.fillWidth: true
-                    implicitHeight: 48
-                    enabled: root.acknowledged
-                    text: root.acknowledged ? "2. Ir a calefacción" : "Ir a calefacción (reconoce antes)"
-                    background: Rectangle {
-                        radius: 10
-                        color: root.acknowledged ? theme.critText : theme.bgTrack
+                Rectangle {
+                    Layout.fillWidth: true; Layout.preferredWidth: 55; implicitHeight: 48; radius: 11
+                    opacity: root.acknowledged ? 1.0 : 0.42
+                    color: theme.critRed
+                    Text {
+                        anchors.centerIn: parent
+                        text: root.acknowledged ? "Ir a calefacción →" : "Ir a calefacción (tras reconocer)"
+                        font.pixelSize: 14; font.bold: true; color: "#FFFFFF"
                     }
-                    contentItem: Text {
-                        text: parent.text
-                        font.pixelSize: 13
-                        font.bold: true
-                        color: root.acknowledged ? "#FFFFFF" : theme.textSecondary
-                        horizontalAlignment: Text.AlignHCenter
-                        verticalAlignment: Text.AlignVCenter
-                    }
-                    onClicked: {
-                        root.close()
-                        root.goToHeating()
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: root.acknowledged
+                        cursorShape: root.acknowledged ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: { root.close(); root.goToHeating() }
                     }
                 }
-            }
-
-            Text {
-                Layout.fillWidth: true
-                text: "Reconocer silencia el aviso acústico; el fallo sigue activo hasta recuperar los 5,0 °C."
-                font.pixelSize: 12
-                color: theme.textSecondary
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
             }
         }
     }

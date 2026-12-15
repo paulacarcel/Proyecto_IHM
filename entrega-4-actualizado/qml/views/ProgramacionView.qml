@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 
@@ -10,8 +9,9 @@ Item {
 
     property var greenhouses: []
     property int progGhId: 1
+    property int progTab: 0 // 0: Riego, 1: Clima y sombreo
     property bool progDirty: false
-    property real baseTemp: 22
+    property int baseTemp: 22
     property int humMin: 35
     property int aguaMm: 4
     property int tempMinRiego: 15
@@ -22,11 +22,13 @@ Item {
     property bool isDesktopMode: false
 
     signal selectGh(int ghId)
+    signal progTabSelected(int tabIdx)
     signal requestKeypad(string fieldKey, string title, string unit, int currentVal, int minVal, int maxVal)
     signal fieldEdited(string fieldKey, int newVal)
     signal temporadaSelected(string newTemp)
     signal horarioSelected(string newHor)
     signal requestExtraIrrigation(int ghId)
+    signal quickTempSet(int targetTemp)
     signal cancelChanges()
     signal saveRequested()
 
@@ -39,600 +41,457 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 16
-        spacing: 12
+        anchors.leftMargin: 18
+        anchors.rightMargin: 18
+        anchors.topMargin: 8
+        anchors.bottomMargin: 14
+        spacing: 10
 
-        // Cabecera + selector de invernadero
+        // Sub-barra: Inv. 1/2/3 pills + Segmentado Riego | Clima y sombreo
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-
-            Column {
-                Layout.fillWidth: true
-                spacing: 2
-                Text {
-                    text: "Ajustes de riego y clima"
-                    font.family: theme.fontSerif
-                    font.pixelSize: 22
-                    font.bold: true
-                    color: theme.textPrimary
-                }
-                Text {
-                    text: root.isDesktopMode
-                          ? "Modo Supervisor · Edita los campos numéricos con el teclado físico"
-                          : "Modo Supervisor · Toca cualquier valor para ajustar con el teclado numérico"
-                    font.pixelSize: 12
-                    color: theme.textSecondary
-                }
-            }
 
             Row {
                 spacing: 6
                 Repeater {
                     model: root.greenhouses
-                    delegate: Button {
+                    delegate: Rectangle {
                         required property var modelData
                         readonly property bool isSel: root.progGhId === modelData.id
-                        implicitHeight: 38
-                        implicitWidth: ghBtnLbl.implicitWidth + 24
-                        background: Rectangle {
-                            radius: 9
-                            color: isSel ? theme.pine : theme.bgCard
-                            border.color: isSel ? theme.pine : theme.borderDefault
-                            border.width: 1
-                        }
-                        contentItem: Text {
-                            id: ghBtnLbl
+                        implicitHeight: 44
+                        implicitWidth: pGhLbl.implicitWidth + 28
+                        radius: 22
+                        color: isSel ? theme.pine : theme.cardBg
+                        border.color: isSel ? theme.pine : theme.borderCard
+                        border.width: 1
+                        Text {
+                            id: pGhLbl
+                            anchors.centerIn: parent
                             text: "Inv. " + modelData.id + " · " + modelData.crop
-                            font.pixelSize: 12
+                            font.pixelSize: 13
                             font.bold: true
-                            color: isSel ? "#FFFFFF" : theme.textPrimary
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
+                            color: isSel ? "#FFFFFF" : theme.textMedium
                         }
-                        onClicked: root.selectGh(modelData.id)
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.selectGh(modelData.id)
+                        }
+                    }
+                }
+            }
+
+            Item { Layout.fillWidth: true }
+
+            Rectangle {
+                radius: 11
+                color: theme.segGroupBg
+                implicitHeight: 52
+                implicitWidth: pSegRow.implicitWidth + 8
+
+                Row {
+                    id: pSegRow
+                    anchors.centerIn: parent
+                    spacing: 4
+                    Repeater {
+                        model: ["Riego", "Clima y sombreo"]
+                        delegate: Rectangle {
+                            required property string modelData
+                            required property int index
+                            readonly property bool isSel: root.progTab === index
+                            implicitHeight: 44
+                            implicitWidth: pSegLbl.implicitWidth + 30
+                            radius: 8
+                            color: isSel ? theme.cardBg : "transparent"
+                            Text {
+                                id: pSegLbl
+                                anchors.centerIn: parent
+                                text: modelData
+                                font.pixelSize: 14
+                                font.bold: true
+                                color: isSel ? theme.textPrimary : "#6B665C"
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: root.progTabSelected(index)
+                            }
+                        }
                     }
                 }
             }
         }
 
-        // Dos tarjetas principales: Riego condicional y Clima / sombreo
-        RowLayout {
+        // TARJETA UNICA AMPLA: RIEGO (exacta a 04_programacion_riego.png)
+        Rectangle {
+            visible: root.progTab === 0
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 12
+            radius: 16
+            color: theme.cardBg
+            border.color: theme.borderCard
+            border.width: 1
 
-            // Tarjeta 1: Riego condicional
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: theme.cardRadius
-                color: theme.bgCard
-                border.color: theme.borderDefault
-                border.width: 1
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 20
+                anchors.rightMargin: 20
+                anchors.topMargin: 18
+                anchors.bottomMargin: 18
+                spacing: 12
 
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 14
+                // Esquina superior izquierda: dibujo cultivo 40px + pill "Suelo actual: X% humedad" | derecha: Riego manual extraordinario
+                RowLayout {
+                    Layout.fillWidth: true
                     spacing: 10
 
-                    // Esquina superior izquierda con dibujo botánico + "Suelo actual: X% humedad"
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 10
-
-                        Rectangle {
-                            width: 42
-                            height: 42
-                            radius: 10
-                            color: theme.pineSoft
-                            border.color: theme.borderDefault
-                            BotanicalIcon {
-                                anchors.centerIn: parent
-                                width: 30
-                                height: 30
-                                iconType: root.selectedGh ? root.selectedGh.crop : "Tomate"
-                            }
-                        }
-
-                        Column {
-                            Layout.fillWidth: true
-                            spacing: 2
-                            Text {
-                                text: "Riego condicional"
-                                font.family: theme.fontSerif
-                                font.pixelSize: 16
-                                font.bold: true
-                                color: theme.textPrimary
-                            }
-                            Rectangle {
-                                radius: 999
-                                color: root.selectedGh && root.selectedGh.soil < root.selectedGh.soilMin ? theme.warnBg : theme.pineSoft
-                                border.color: root.selectedGh && root.selectedGh.soil < root.selectedGh.soilMin ? theme.warnBorder : theme.pineBorder
-                                implicitHeight: 24
-                                implicitWidth: soilStLbl.implicitWidth + 16
-                                Text {
-                                    id: soilStLbl
-                                    anchors.centerIn: parent
-                                    text: root.selectedGh ? ("Suelo actual: " + root.selectedGh.soil + "% humedad") : ""
-                                    font.pixelSize: 12
-                                    font.bold: true
-                                    color: root.selectedGh && root.selectedGh.soil < root.selectedGh.soilMin ? theme.warnText : theme.pine
-                                }
-                            }
-                        }
-                    }
-
-                    // Campos numéricos de riego
-                    GridLayout {
-                        Layout.fillWidth: true
-                        columns: 2
-                        columnSpacing: 10
-                        rowSpacing: 8
-
-                        // Humedad mínima
-                        Column {
-                            Layout.fillWidth: true
-                            spacing: 3
-                            Text {
-                                text: "Humedad mínima (15–80 %)"
-                                font.pixelSize: 12
-                                font.bold: true
-                                color: theme.textSecondary
-                            }
-                            Rectangle {
-                                width: parent.width
-                                height: 44
-                                radius: 9
-                                color: theme.bgCardSoft
-                                border.color: theme.borderStrong
-                                Text {
-                                    visible: !root.isDesktopMode
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 12
-                                    anchors.rightMargin: 12
-                                    verticalAlignment: Text.AlignVCenter
-                                    text: root.humMin + " %"
-                                    font.pixelSize: 15
-                                    font.bold: true
-                                    color: theme.textPrimary
-                                }
-                                TextField {
-                                    visible: root.isDesktopMode
-                                    anchors.fill: parent
-                                    text: String(root.humMin)
-                                    font.pixelSize: 15
-                                    font.bold: true
-                                    color: theme.textPrimary
-                                    validator: IntValidator { bottom: 15; top: 80 }
-                                    background: Item {}
-                                    onEditingFinished: {
-                                        var v = parseInt(text, 10)
-                                        if (!isNaN(v)) root.fieldEdited("humMin", Math.max(15, Math.min(80, v)))
-                                    }
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    enabled: !root.isDesktopMode
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.requestKeypad("humMin", "Humedad mínima del suelo", "%", root.humMin, 15, 80)
-                                }
-                            }
-                        }
-
-                        // Cantidad de agua
-                        Column {
-                            Layout.fillWidth: true
-                            spacing: 3
-                            Text {
-                                text: "Cantidad de agua (1–20 mm)"
-                                font.pixelSize: 12
-                                font.bold: true
-                                color: theme.textSecondary
-                            }
-                            Rectangle {
-                                width: parent.width
-                                height: 44
-                                radius: 9
-                                color: theme.bgCardSoft
-                                border.color: theme.borderStrong
-                                Text {
-                                    visible: !root.isDesktopMode
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 12
-                                    anchors.rightMargin: 12
-                                    verticalAlignment: Text.AlignVCenter
-                                    text: root.aguaMm + " mm"
-                                    font.pixelSize: 15
-                                    font.bold: true
-                                    color: theme.textPrimary
-                                }
-                                TextField {
-                                    visible: root.isDesktopMode
-                                    anchors.fill: parent
-                                    text: String(root.aguaMm)
-                                    font.pixelSize: 15
-                                    font.bold: true
-                                    color: theme.textPrimary
-                                    validator: IntValidator { bottom: 1; top: 20 }
-                                    background: Item {}
-                                    onEditingFinished: {
-                                        var v = parseInt(text, 10)
-                                        if (!isNaN(v)) root.fieldEdited("aguaMm", Math.max(1, Math.min(20, v)))
-                                    }
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    enabled: !root.isDesktopMode
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.requestKeypad("aguaMm", "Cantidad de agua por riego", "mm", root.aguaMm, 1, 20)
-                                }
-                            }
-                        }
-
-                        // Temperatura mínima para riego
-                        Column {
-                            Layout.fillWidth: true
-                            spacing: 3
-                            Text {
-                                text: "Temp. mínima riego (5–25 °C)"
-                                font.pixelSize: 12
-                                font.bold: true
-                                color: theme.textSecondary
-                            }
-                            Rectangle {
-                                width: parent.width
-                                height: 44
-                                radius: 9
-                                color: theme.bgCardSoft
-                                border.color: theme.borderStrong
-                                Text {
-                                    visible: !root.isDesktopMode
-                                    anchors.fill: parent
-                                    anchors.leftMargin: 12
-                                    anchors.rightMargin: 12
-                                    verticalAlignment: Text.AlignVCenter
-                                    text: root.tempMinRiego + " °C"
-                                    font.pixelSize: 15
-                                    font.bold: true
-                                    color: theme.textPrimary
-                                }
-                                TextField {
-                                    visible: root.isDesktopMode
-                                    anchors.fill: parent
-                                    text: String(root.tempMinRiego)
-                                    font.pixelSize: 15
-                                    font.bold: true
-                                    color: theme.textPrimary
-                                    validator: IntValidator { bottom: 5; top: 25 }
-                                    background: Item {}
-                                    onEditingFinished: {
-                                        var v = parseInt(text, 10)
-                                        if (!isNaN(v)) root.fieldEdited("tempMinRiego", Math.max(5, Math.min(25, v)))
-                                    }
-                                }
-                                MouseArea {
-                                    anchors.fill: parent
-                                    enabled: !root.isDesktopMode
-                                    cursorShape: Qt.PointingHandCursor
-                                    onClicked: root.requestKeypad("tempMinRiego", "Temperatura mínima para regar", "°C", root.tempMinRiego, 5, 25)
-                                }
-                            }
-                        }
-
-                        // Horario laboral
-                        Column {
-                            Layout.fillWidth: true
-                            spacing: 3
-                            Text {
-                                text: "Horario laboral"
-                                font.pixelSize: 12
-                                font.bold: true
-                                color: theme.textSecondary
-                            }
-                            ComboBox {
-                                width: parent.width
-                                height: 44
-                                model: ["07:00 – 12:00", "09:00 – 14:00", "17:00 – 21:00", "24 horas"]
-                                currentIndex: Math.max(0, model.indexOf(root.horario))
-                                font.pixelSize: 13
-                                font.bold: true
-                                onActivated: root.horarioSelected(currentText)
-                            }
-                        }
-                    }
-
-                    // Temporada (verde pino traslúcido, nunca azul)
-                    Column {
-                        Layout.fillWidth: true
-                        spacing: 4
-                        Text {
-                            text: "Temporada"
-                            font.pixelSize: 12
-                            font.bold: true
-                            color: theme.textSecondary
-                        }
-                        RowLayout {
-                            width: parent.width
-                            spacing: 6
-                            Repeater {
-                                model: ["Invierno", "Primavera", "Verano", "Otoño"]
-                                delegate: Button {
-                                    required property string modelData
-                                    readonly property bool isSel: root.temporada === modelData
-                                    Layout.fillWidth: true
-                                    implicitHeight: 38
-                                    background: Rectangle {
-                                        radius: 9
-                                        color: isSel ? theme.pineTranslucent : theme.bgCardSoft
-                                        border.color: isSel ? theme.pine : theme.borderDefault
-                                        border.width: isSel ? 1.5 : 1
-                                    }
-                                    contentItem: Text {
-                                        text: modelData
-                                        font.pixelSize: 12
-                                        font.bold: isSel
-                                        color: isSel ? theme.pine : theme.textSecondary
-                                        horizontalAlignment: Text.AlignHCenter
-                                        verticalAlignment: Text.AlignVCenter
-                                    }
-                                    onClicked: root.temporadaSelected(modelData)
-                                }
-                            }
-                        }
-                    }
-
-                    Item { Layout.fillHeight: true }
-
-                    // Riego manual extraordinario
-                    Button {
-                        Layout.fillWidth: true
-                        implicitHeight: 46
-                        text: "Riego manual extraordinario (" + root.aguaMm + " mm)"
-                        background: Rectangle {
-                            radius: 10
-                            color: theme.manualBg
-                            border.color: theme.manualBorder
-                            border.width: 1.5
-                        }
-                        contentItem: Text {
-                            text: parent.text
-                            font.pixelSize: 13
-                            font.bold: true
-                            color: theme.manualText
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
-                        }
-                        onClicked: root.requestExtraIrrigation(root.progGhId)
-                    }
-                }
-            }
-
-            // Tarjeta 2: Clima y sombreo
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                radius: theme.cardRadius
-                color: theme.bgCard
-                border.color: theme.borderDefault
-                border.width: 1
-
-                ColumnLayout {
-                    anchors.fill: parent
-                    anchors.margins: 14
-                    spacing: 12
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        spacing: 10
-                        Rectangle {
-                            width: 42
-                            height: 42
-                            radius: 10
-                            color: theme.pineSoft
-                            border.color: theme.borderDefault
-                            BotanicalIcon {
-                                anchors.centerIn: parent
-                                width: 30
-                                height: 30
-                                iconType: root.selectedGh ? root.selectedGh.crop : "Tomate"
-                            }
-                        }
-                        Column {
-                            Layout.fillWidth: true
-                            spacing: 2
-                            Text {
-                                text: "Clima y sombreo"
-                                font.family: theme.fontSerif
-                                font.pixelSize: 16
-                                font.bold: true
-                                color: theme.textPrimary
-                            }
-                            Rectangle {
-                                radius: 999
-                                color: root.selectedGh && root.selectedGh.status === "crit" ? theme.critBg : theme.pineSoft
-                                border.color: root.selectedGh && root.selectedGh.status === "crit" ? theme.critBorder : theme.pineBorder
-                                implicitHeight: 24
-                                implicitWidth: tmpStLbl.implicitWidth + 16
-                                Text {
-                                    id: tmpStLbl
-                                    anchors.centerIn: parent
-                                    text: root.selectedGh
-                                          ? ("Temp. actual: " + (root.selectedGh.sensorLost ? "--,- °C" : root.selectedGh.temp.toFixed(1).replace(".", ",") + " °C"))
-                                          : ""
-                                    font.pixelSize: 12
-                                    font.bold: true
-                                    color: root.selectedGh && root.selectedGh.status === "crit" ? theme.critText : theme.pine
-                                }
-                            }
-                        }
-                    }
-
-                    // Temperatura objetivo (con comprobación de cambio brusco >= 10 °C)
-                    Column {
-                        Layout.fillWidth: true
-                        spacing: 4
-                        Text {
-                            text: "Temperatura objetivo (5–40 °C · aviso si Δ ≥ 10 °C)"
-                            font.pixelSize: 12
-                            font.bold: true
-                            color: theme.textSecondary
-                        }
-                        Rectangle {
-                            width: parent.width
-                            height: 48
-                            radius: 10
-                            color: theme.bgCardSoft
-                            border.color: theme.borderStrong
-                            Text {
-                                visible: !root.isDesktopMode
-                                anchors.fill: parent
-                                anchors.leftMargin: 14
-                                anchors.rightMargin: 14
-                                verticalAlignment: Text.AlignVCenter
-                                text: root.tempObj + " °C"
-                                font.pixelSize: 17
-                                font.bold: true
-                                color: theme.textPrimary
-                            }
-                            TextField {
-                                visible: root.isDesktopMode
-                                anchors.fill: parent
-                                text: String(root.tempObj)
-                                font.pixelSize: 17
-                                font.bold: true
-                                color: theme.textPrimary
-                                validator: IntValidator { bottom: 5; top: 40 }
-                                background: Item {}
-                                onEditingFinished: {
-                                    var v = parseInt(text, 10)
-                                    if (!isNaN(v)) root.fieldEdited("tempObj", Math.max(5, Math.min(40, v)))
-                                }
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                enabled: !root.isDesktopMode
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.requestKeypad("tempObj", "Temperatura objetivo", "°C", root.tempObj, 5, 40)
-                            }
-                        }
-                    }
-
-                    // Umbral luz sombreo
-                    Column {
-                        Layout.fillWidth: true
-                        spacing: 4
-                        Text {
-                            text: "Umbral de luz para desplegar mallas (100–1200 W/m²)"
-                            font.pixelSize: 12
-                            font.bold: true
-                            color: theme.textSecondary
-                        }
-                        Rectangle {
-                            width: parent.width
-                            height: 48
-                            radius: 10
-                            color: theme.bgCardSoft
-                            border.color: theme.borderStrong
-                            Text {
-                                visible: !root.isDesktopMode
-                                anchors.fill: parent
-                                anchors.leftMargin: 14
-                                anchors.rightMargin: 14
-                                verticalAlignment: Text.AlignVCenter
-                                text: root.luzMax + " W/m²"
-                                font.pixelSize: 17
-                                font.bold: true
-                                color: theme.textPrimary
-                            }
-                            TextField {
-                                visible: root.isDesktopMode
-                                anchors.fill: parent
-                                text: String(root.luzMax)
-                                font.pixelSize: 17
-                                font.bold: true
-                                color: theme.textPrimary
-                                validator: IntValidator { bottom: 100; top: 1200 }
-                                background: Item {}
-                                onEditingFinished: {
-                                    var v = parseInt(text, 10)
-                                    if (!isNaN(v)) root.fieldEdited("luzMax", Math.max(100, Math.min(1200, v)))
-                                }
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                enabled: !root.isDesktopMode
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.requestKeypad("luzMax", "Umbral de radiación", "W/m²", root.luzMax, 100, 1200)
-                            }
-                        }
+                    SvgIcon {
+                        width: 40
+                        height: 40
+                        iconName: root.selectedGh ? root.selectedGh.crop : "Tomate"
                     }
 
                     Rectangle {
-                        Layout.fillWidth: true
-                        Layout.preferredHeight: 46
-                        radius: 10
-                        color: root.progDirty ? theme.warnBg : theme.bgCardSoft
-                        border.color: root.progDirty ? theme.warnBorder : theme.borderDefault
+                        radius: 999
+                        color: root.selectedGh && root.selectedGh.soil < root.selectedGh.soilMin ? theme.warnBg : theme.badgeOkBg
+                        implicitHeight: 26
+                        implicitWidth: soilStTxt.implicitWidth + 20
                         Text {
-                            anchors.fill: parent
-                            anchors.margins: 10
-                            verticalAlignment: Text.AlignVCenter
-                            text: root.progDirty
-                                  ? "Hay cambios sin guardar. Si sales sin guardar se mostrará aviso."
-                                  : "Consignas sincronizadas (referencia base: " + root.baseTemp + " °C)."
+                            id: soilStTxt
+                            anchors.centerIn: parent
+                            text: root.selectedGh ? ("Suelo actual: " + root.selectedGh.soil + "% humedad") : ""
                             font.pixelSize: 12
-                            font.bold: root.progDirty
-                            color: root.progDirty ? theme.warnText : theme.textSecondary
-                            elide: Text.ElideRight
+                            font.bold: true
+                            color: root.selectedGh && root.selectedGh.soil < root.selectedGh.soilMin ? theme.warnText : theme.badgeOkText
                         }
                     }
 
-                    Item { Layout.fillHeight: true }
+                    Item { Layout.fillWidth: true }
 
-                    RowLayout {
+                    Rectangle {
+                        implicitHeight: 44
+                        implicitWidth: extIrrTxt.implicitWidth + 32
+                        radius: 11
+                        color: theme.blueBg
+                        border.color: "#BBD4E3"
+                        border.width: 1
+                        Text {
+                            id: extIrrTxt
+                            anchors.centerIn: parent
+                            text: "Riego manual extraordinario"
+                            font.pixelSize: 13
+                            font.bold: true
+                            color: theme.blueText
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.requestExtraIrrigation(root.progGhId)
+                        }
+                    }
+                }
+
+                Item { Layout.fillHeight: true }
+
+                // Fila de 3 steppers - / +
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 14
+
+                    StepperControl {
                         Layout.fillWidth: true
-                        spacing: 10
+                        label: "Humedad mínima"
+                        rangeHint: "20–80 %"
+                        value: root.humMin
+                        step: 2
+                        minVal: 20
+                        maxVal: 80
+                        unit: "%"
+                        isDesktopMode: root.isDesktopMode
+                        onValueChangedByUser: function(nv) { root.fieldEdited("humMin", nv) }
+                        onKeypadRequested: root.requestKeypad("humMin", "Humedad mínima", "%", root.humMin, 20, 80)
+                    }
 
-                        Button {
-                            Layout.fillWidth: true
+                    StepperControl {
+                        Layout.fillWidth: true
+                        label: "Cantidad de agua"
+                        rangeHint: "1–20 mm"
+                        value: root.aguaMm
+                        step: 1
+                        minVal: 1
+                        maxVal: 20
+                        unit: "mm"
+                        isDesktopMode: root.isDesktopMode
+                        onValueChangedByUser: function(nv) { root.fieldEdited("aguaMm", nv) }
+                        onKeypadRequested: root.requestKeypad("aguaMm", "Cantidad de agua", "mm", root.aguaMm, 1, 20)
+                    }
+
+                    StepperControl {
+                        Layout.fillWidth: true
+                        label: "Temp. mínima riego"
+                        rangeHint: "5–30 °C"
+                        value: root.tempMinRiego
+                        step: 1
+                        minVal: 5
+                        maxVal: 30
+                        unit: "°C"
+                        isDesktopMode: root.isDesktopMode
+                        onValueChangedByUser: function(nv) { root.fieldEdited("tempMinRiego", nv) }
+                        onKeypadRequested: root.requestKeypad("tempMinRiego", "Temperatura mínima riego", "°C", root.tempMinRiego, 5, 30)
+                    }
+                }
+
+                Item { Layout.fillHeight: true }
+
+                // Fila inferior: Temporada (1.5fr) + Horario laboral (1fr)
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 16
+
+                    Column {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 60
+                        spacing: 6
+                        Text {
+                            text: "Temporada (revisión cada 2–4 semanas)"
+                            font.pixelSize: 13
+                            font.bold: true
+                            color: theme.textStrong
+                        }
+                        RowLayout {
+                            width: parent.width
+                            spacing: 8
+                            Repeater {
+                                model: ["Invierno", "Primavera", "Verano", "Otoño"]
+                                delegate: Rectangle {
+                                    required property string modelData
+                                    readonly property bool isSel: root.temporada === modelData
+                                    Layout.fillWidth: true
+                                    height: 48
+                                    radius: 10
+                                    color: isSel ? theme.pineTranslucent : theme.bgCanvas
+                                    border.color: isSel ? theme.pine : theme.borderStrong
+                                    border.width: 1
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: modelData
+                                        font.pixelSize: 13
+                                        font.bold: isSel
+                                        color: isSel ? theme.pineDark : "#4A4842"
+                                    }
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        cursorShape: Qt.PointingHandCursor
+                                        onClicked: root.temporadaSelected(modelData)
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    Column {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 40
+                        spacing: 6
+                        Text {
+                            text: "Horario laboral"
+                            font.pixelSize: 13
+                            font.bold: true
+                            color: theme.textStrong
+                        }
+                        StyledComboBox {
+                            width: parent.width
                             implicitHeight: 48
-                            text: "Cancelar"
-                            background: Rectangle {
-                                radius: 10
-                                color: theme.bgCardSoft
-                                border.color: theme.borderStrong
-                                border.width: 1
-                            }
-                            contentItem: Text {
-                                text: parent.text
-                                font.pixelSize: 14
-                                font.bold: true
-                                color: theme.textPrimary
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
-                            }
-                            onClicked: root.cancelChanges()
+                            model: ["08:00 – 14:00", "09:00 – 14:00", "08:00 – 18:00"]
+                            currentIndex: Math.max(0, model.indexOf(root.horario))
+                            onActivated: root.horarioSelected(currentText)
+                        }
+                    }
+                }
+            }
+        }
+
+        // TARJETA UNICA AMPLIA: CLIMA Y SOMBREO
+        Rectangle {
+            visible: root.progTab === 1
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            radius: 16
+            color: theme.cardBg
+            border.color: theme.borderCard
+            border.width: 1
+
+            ColumnLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 20
+                anchors.rightMargin: 20
+                anchors.topMargin: 18
+                anchors.bottomMargin: 18
+                spacing: 12
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 10
+                    SvgIcon {
+                        width: 40
+                        height: 40
+                        iconName: root.selectedGh ? root.selectedGh.crop : "Tomate"
+                    }
+                    Rectangle {
+                        radius: 999
+                        color: root.selectedGh && root.selectedGh.status === "crit" ? theme.critBg : (root.selectedGh && root.selectedGh.status === "warn" ? theme.warnBg : theme.badgeOkBg)
+                        implicitHeight: 26
+                        implicitWidth: tStTxt.implicitWidth + 20
+                        Text {
+                            id: tStTxt
+                            anchors.centerIn: parent
+                            text: root.selectedGh
+                                  ? ("Temp. actual: " + (root.selectedGh.sensorLost ? "--,- °C" : (root.selectedGh.temp.toFixed(1).replace(".", ",") + " °C")))
+                                  : ""
+                            font.pixelSize: 12
+                            font.bold: true
+                            color: root.selectedGh && root.selectedGh.status === "crit" ? theme.critText : (root.selectedGh && root.selectedGh.status === "warn" ? theme.warnText : theme.badgeOkText)
+                        }
+                    }
+                    Item { Layout.fillWidth: true }
+                }
+
+                Item { Layout.fillHeight: true }
+
+                RowLayout {
+                    Layout.fillWidth: true
+                    spacing: 20
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        spacing: 8
+                        StepperControl {
+                            Layout.fillWidth: true
+                            ctrlHeight: 56
+                            valueFontSize: 20
+                            label: "Temperatura objetivo"
+                            rangeHint: "Válido: 5–40 °C"
+                            value: root.tempObj
+                            step: 1
+                            minVal: 5
+                            maxVal: 40
+                            unit: "°C"
+                            isDesktopMode: root.isDesktopMode
+                            onValueChangedByUser: function(nv) { root.fieldEdited("tempObj", nv) }
+                            onKeypadRequested: root.requestKeypad("tempObj", "Temperatura objetivo", "°C", root.tempObj, 5, 40)
                         }
 
-                        Button {
-                            Layout.fillWidth: true
-                            implicitHeight: 48
-                            text: "Guardar consignas"
-                            background: Rectangle {
-                                radius: 10
-                                color: theme.pine
+                        Row {
+                            spacing: 8
+                            Rectangle {
+                                implicitHeight: 38
+                                implicitWidth: qb1.implicitWidth + 22
+                                radius: 19
+                                color: theme.cardBg
+                                border.color: theme.borderCard
+                                Text { id: qb1; anchors.centerIn: parent; text: "Probar cambio brusco (→ 12 °C)"; font.pixelSize: 12; font.bold: true; color: theme.textMedium }
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.quickTempSet(12) }
                             }
-                            contentItem: Text {
-                                text: parent.text
-                                font.pixelSize: 14
-                                font.bold: true
-                                color: "#FFFFFF"
-                                horizontalAlignment: Text.AlignHCenter
-                                verticalAlignment: Text.AlignVCenter
+                            Rectangle {
+                                implicitHeight: 38
+                                implicitWidth: qb2.implicitWidth + 22
+                                radius: 19
+                                color: theme.cardBg
+                                border.color: theme.borderCard
+                                Text { id: qb2; anchors.centerIn: parent; text: "Restaurar 22 °C"; font.pixelSize: 12; font.bold: true; color: theme.textMedium }
+                                MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.quickTempSet(22) }
                             }
-                            onClicked: root.saveRequested()
                         }
+                    }
+
+                    ColumnLayout {
+                        Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignTop
+                        StepperControl {
+                            Layout.fillWidth: true
+                            ctrlHeight: 56
+                            valueFontSize: 20
+                            label: "Umbral de radiación (mallas de sombreo)"
+                            rangeHint: "Válido: 200–1000 W/m²"
+                            value: root.luzMax
+                            step: 50
+                            minVal: 200
+                            maxVal: 1000
+                            unit: "W/m²"
+                            isDesktopMode: root.isDesktopMode
+                            onValueChangedByUser: function(nv) { root.fieldEdited("luzMax", nv) }
+                            onKeypadRequested: root.requestKeypad("luzMax", "Umbral de radiación", "W/m²", root.luzMax, 200, 1000)
+                        }
+                    }
+                }
+
+                Item { Layout.fillHeight: true }
+
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 42
+                    radius: 10
+                    color: theme.badgeOkBg
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 12
+                        text: "<b>Protección automática activa:</b> cualquier variación de temperatura ≥ 10 °C pedirá confirmación previa antes de aplicarse."
+                        textFormat: Text.RichText
+                        font.pixelSize: 13
+                        color: theme.badgeOkText
+                    }
+                }
+            }
+        }
+
+        // BARRA INFERIOR EN TARJETA SEPARADA (.prog-action-bar)
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 66
+            radius: 13
+            color: theme.cardBg
+            border.color: theme.borderCard
+            border.width: 1
+
+            RowLayout {
+                anchors.fill: parent
+                anchors.leftMargin: 16
+                anchors.rightMargin: 16
+                spacing: 12
+
+                Text {
+                    Layout.fillWidth: true
+                    text: root.progDirty ? "Cambios pendientes sin guardar" : "Todo guardado"
+                    font.pixelSize: 13
+                    font.bold: true
+                    color: root.progDirty ? theme.warnText : theme.badgeOkText
+                }
+
+                Rectangle {
+                    implicitHeight: 48
+                    implicitWidth: 104
+                    radius: 11
+                    color: theme.secondaryBg
+                    border.color: theme.borderStrong
+                    border.width: 1
+                    Text { anchors.centerIn: parent; text: "Cancelar"; font.pixelSize: 14; font.bold: true; color: theme.textPrimary }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.cancelChanges() }
+                }
+
+                Rectangle {
+                    implicitHeight: 48
+                    implicitWidth: 156
+                    radius: 11
+                    opacity: root.progDirty ? 1.0 : 0.42
+                    color: theme.pine
+                    Text { anchors.centerIn: parent; text: "Guardar cambios"; font.pixelSize: 14; font.bold: true; color: "#FFFFFF" }
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: root.progDirty
+                        cursorShape: root.progDirty ? Qt.PointingHandCursor : Qt.ArrowCursor
+                        onClicked: root.saveRequested()
                     }
                 }
             }

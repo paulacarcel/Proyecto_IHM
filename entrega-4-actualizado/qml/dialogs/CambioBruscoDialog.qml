@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 
@@ -18,107 +17,65 @@ Item {
 
     signal confirmed()
 
-    function open() {
-        opened = true
-        forceActiveFocus()
-    }
-    function close() {
-        opened = false
-    }
+    function open() { opened = true; forceActiveFocus() }
+    function close() { opened = false }
 
-    Rectangle { anchors.fill: parent; color: "#88151412" }
+    Rectangle { anchors.fill: parent; color: "#731C1B19" }
     MouseArea { anchors.fill: parent }
 
     Rectangle {
-        width: 440
-        height: brCol.implicitHeight + 40
+        width: 480
+        height: brCol.implicitHeight + 44
         anchors.centerIn: parent
         radius: 16
-        color: theme.bgCard
-        border.color: theme.warnText
+        color: theme.cardBg
+        border.color: theme.warnAmber
         border.width: 2
 
         ColumnLayout {
             id: brCol
             anchors.fill: parent
-            anchors.margins: 20
-            spacing: 12
+            anchors.margins: 22
+            spacing: 14
+
+            Column {
+                Layout.fillWidth: true
+                spacing: 2
+                Text { text: "Cambio brusco de temperatura"; font.pixelSize: 18; font.bold: true; color: theme.textPrimary }
+                Text { text: root.ghLabel + " · Consigna climática"; font.pixelSize: 13; color: theme.textMuted }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 80
+                radius: 10
+                color: theme.warnBg
+                Column {
+                    anchors.centerIn: parent
+                    spacing: 4
+                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: "Variación ≥ 10 °C en pausa"; font.pixelSize: 13; font.bold: true; color: "#8A560F" }
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: root.oldTemp + " °C → " + root.newTemp + " °C  (Δ " + Math.abs(root.newTemp - root.oldTemp) + " °C)"
+                        font.pixelSize: 22; font.bold: true; color: theme.textPrimary
+                    }
+                }
+            }
 
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10
                 Rectangle {
-                    width: 40; height: 40; radius: 10
-                    color: theme.warnBg; border.color: theme.warnBorder
-                    BotanicalIcon { anchors.centerIn: parent; width: 22; height: 22; iconType: "warning"; strokeColor: theme.warnText }
+                    Layout.fillWidth: true; implicitHeight: 48; radius: 11
+                    color: theme.secondaryBg; border.color: theme.borderStrong; border.width: 1
+                    Text { anchors.centerIn: parent; text: "Reajustar"; font.pixelSize: 14; font.bold: true; color: theme.textPrimary }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.close() }
                 }
-                Column {
-                    Layout.fillWidth: true
-                    Text {
-                        text: "Cambio brusco de temperatura"
-                        font.family: theme.fontSerif
-                        font.pixelSize: 18
-                        font.bold: true
-                        color: theme.textPrimary
-                    }
-                    Text {
-                        text: root.ghLabel + " · Consigna climática"
-                        font.pixelSize: 12
-                        color: theme.textSecondary
-                    }
-                }
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.preferredHeight: 74
-                radius: 11
-                color: theme.warnBg
-                border.color: theme.warnBorder
-
-                Column {
-                    anchors.centerIn: parent
-                    spacing: 4
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: "Variación ≥ 10 °C en pausa hasta confirmación"
-                        font.pixelSize: 12
-                        font.bold: true
-                        color: theme.warnText
-                    }
-                    Text {
-                        anchors.horizontalCenter: parent.horizontalCenter
-                        text: root.oldTemp + " °C  →  " + root.newTemp + " °C  (Δ " + Math.abs(root.newTemp - root.oldTemp) + " °C)"
-                        font.pixelSize: 20
-                        font.bold: true
-                        color: theme.textPrimary
-                    }
-                }
-            }
-
-            RowLayout {
-                Layout.fillWidth: true
-                spacing: 10
-
-                Button {
-                    Layout.fillWidth: true
-                    implicitHeight: 46
-                    text: "Cancelar / reajustar"
-                    background: Rectangle { radius: 10; color: theme.bgCardSoft; border.color: theme.borderStrong }
-                    contentItem: Text { text: parent.text; font.pixelSize: 13; font.bold: true; color: theme.textPrimary; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                    onClicked: root.close()
-                }
-
-                Button {
-                    Layout.fillWidth: true
-                    implicitHeight: 46
-                    text: "Confirmar cambio"
-                    background: Rectangle { radius: 10; color: theme.pine }
-                    contentItem: Text { text: parent.text; font.pixelSize: 13; font.bold: true; color: "#FFFFFF"; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                    onClicked: {
-                        root.close()
-                        root.confirmed()
-                    }
+                Rectangle {
+                    Layout.fillWidth: true; implicitHeight: 48; radius: 11
+                    color: theme.pine
+                    Text { anchors.centerIn: parent; text: "Confirmar cambio"; font.pixelSize: 14; font.bold: true; color: "#FFFFFF" }
+                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.close(); root.confirmed() } }
                 }
             }
         }

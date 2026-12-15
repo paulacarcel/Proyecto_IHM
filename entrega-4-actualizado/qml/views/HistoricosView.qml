@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import "../components"
 
@@ -12,12 +11,14 @@ Item {
     property int histMonthIdx: 2         // Marzo por defecto
     property int histDay: 15
     property bool showTemp: true
-    property bool showSoil: false
+    property bool showSoil: true
     property bool showEvents: true
+    property int rightTab: 0             // 0: Campaña, 1: Acciones
     property int selectedHistRow: 0
     property string campAKey: "25-26"
-    property string campBKey: "24-25"
+    property string campBKey: "21-22"
     property int histGhId: 2
+    property var actionLog: []
 
     signal exportRequested()
 
@@ -37,6 +38,18 @@ Item {
 
     readonly property var monthNames: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
     readonly property var monthShort: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
+    readonly property var ghLabels: [
+        { id: 2, shortName: "Inv. 2 · Lechuga", comboLabel: "Inv. 2 · Lechuga" },
+        { id: 1, shortName: "Inv. 1 · Tomate", comboLabel: "Inv. 1 · Tomate" },
+        { id: 3, shortName: "Inv. 3 · Pimiento", comboLabel: "Inv. 3 · Pimiento" }
+    ]
+
+    readonly property string ghTitleText: {
+        for (var i = 0; i < ghLabels.length; i++) {
+            if (ghLabels[i].id === histGhId) return ghLabels[i].shortName
+        }
+        return "Invernadero 2 (Lechuga)"
+    }
 
     readonly property var dataset: buildDataset(campAKey, campBKey, histGhId, histRange, histMonthIdx, histDay)
 
@@ -52,13 +65,8 @@ Item {
             histMonthIdx = (histMonthIdx + delta + 12) % 12
         } else if (histRange === "diaria") {
             var nd = histDay + delta
-            if (nd < 1) {
-                histMonthIdx = (histMonthIdx + 11) % 12
-                nd = 28
-            } else if (nd > 28) {
-                histMonthIdx = (histMonthIdx + 1) % 12
-                nd = 1
-            }
+            if (nd < 1) { histMonthIdx = (histMonthIdx + 11) % 12; nd = 28 }
+            else if (nd > 28) { histMonthIdx = (histMonthIdx + 1) % 12; nd = 1 }
             histDay = nd
         }
         selectedHistRow = 0
@@ -89,12 +97,12 @@ Item {
                 oldS.push(clampS(baseS[i] + ghSoilOff + cB.soilShift + wBS))
                 xLbls.push({ idx: i, text: monthShort[i] })
             }
-            periodLbl = "Vista anual (12 meses)"
+            periodLbl = "Año completo (10 campañas)"
             evts = [
                 { fecha: "12/01", idx: 0, evento: ghId === 2 ? "Helada nocturna" : "Frío intenso", valor: curT[0] + " °C" },
-                { fecha: "03/03", idx: 2, evento: "Bomba averiada", valor: curS[2] + "% suelo" },
+                { fecha: "03/03", idx: 2, evento: "Bomba averiada", valor: curS[2] + " %" },
                 { fecha: "20/07", idx: 6, evento: "Pico radiación", valor: curT[6] + " °C" },
-                { fecha: "08/10", idx: 9, evento: "Sensor sin datos", valor: "--" }
+                { fecha: "08/10", idx: 9, evento: "Sensor sin datos", valor: "—" }
             ]
         } else if (range === "diaria") {
             for (var h = 0; h < 24; h++) {
@@ -105,23 +113,19 @@ Item {
                 oldS.push(clampS(56 - Math.sin(((h - 6) / 24.0) * Math.PI) * 7 + ghSoilOff + cB.soilShift))
             }
             xLbls = [
-                { idx: 0, text: "00h" },
-                { idx: 6, text: "06h" },
-                { idx: 12, text: "12h" },
-                { idx: 18, text: "18h" },
-                { idx: 23, text: "23h" }
+                { idx: 0, text: "00h" }, { idx: 6, text: "06h" },
+                { idx: 12, text: "12h" }, { idx: 18, text: "18h" }, { idx: 23, text: "23h" }
             ]
-            periodLbl = day + " de " + monthNames[mIdx]
+            periodLbl = day + " " + monthShort[mIdx]
             evts = [
                 { fecha: "04:12", idx: 4, evento: ghId === 2 ? "Alarma helada" : "Mínima nocturna", valor: curT[4] + " °C" },
                 { fecha: "13:30", idx: 13, evento: "Despliegue malla", valor: curT[13] + " °C" },
-                { fecha: "18:10", idx: 18, evento: "Riego programado", valor: curS[18] + "% suelo" }
+                { fecha: "18:10", idx: 18, evento: "Riego programado", valor: curS[18] + " %" }
             ]
         } else {
-            // Vista mensual (días 1..28)
             var baseMonthT = 14 + Math.sin((mIdx / 12.0) * Math.PI * 2 - 1.2) * 8
             var baseMonthS = 58 - Math.sin((mIdx / 12.0) * Math.PI * 2 - 1.2) * 10
-            for (var d = 0; d < 28; d++) {
+            for (var d = 0; d < 30; d++) {
                 var waveT = Math.sin(d * 0.45 + ghId) * 2.2
                 var waveS = Math.cos(d * 0.38 + ghId) * 5
                 curT.push(clampT(baseMonthT + ghOff + cA.tempShift + waveT))
@@ -130,19 +134,16 @@ Item {
                 oldS.push(clampS(baseMonthS + ghSoilOff + cB.soilShift + waveS * 0.7))
             }
             xLbls = [
-                { idx: 0, text: "1" },
-                { idx: 6, text: "7" },
-                { idx: 13, text: "14" },
-                { idx: 20, text: "21" },
-                { idx: 27, text: "28" }
+                { idx: 0, text: "1" }, { idx: 4, text: "5" }, { idx: 9, text: "10" },
+                { idx: 14, text: "15" }, { idx: 19, text: "20" }, { idx: 24, text: "25" }, { idx: 29, text: "30" }
             ]
             periodLbl = monthNames[mIdx]
-            var dStr = monthShort[mIdx]
+            var mNum = (mIdx + 1) < 10 ? ("0" + (mIdx + 1)) : String(mIdx + 1)
             evts = [
-                { fecha: "04/" + dStr, idx: 3, evento: ghId === 2 ? "Helada madrugada" : "Descenso térmico", valor: curT[3] + " °C" },
-                { fecha: "12/" + dStr, idx: 11, evento: "Bomba averiada", valor: curS[11] + "% suelo" },
-                { fecha: "21/" + dStr, idx: 20, evento: "Corte de agua", valor: curS[20] + "% suelo" },
-                { fecha: "26/" + dStr, idx: 25, evento: "Sensor sin datos", valor: "--" }
+                { fecha: "04/" + mNum, idx: 4, evento: "Alerta térmica", valor: curT[4] + " °C" },
+                { fecha: "12/" + mNum, idx: 11, evento: "Bomba revisada", valor: curS[11] + " %" },
+                { fecha: "20/" + mNum, idx: 18, evento: "Bajada de humedad", valor: curS[18] + " %" },
+                { fecha: "27/" + mNum, idx: 26, evento: "Ajuste de consigna", valor: curT[26] + " °C" }
             ]
         }
 
@@ -161,10 +162,13 @@ Item {
 
     ColumnLayout {
         anchors.fill: parent
-        anchors.margins: 16
+        anchors.leftMargin: 18
+        anchors.rightMargin: 18
+        anchors.topMargin: 8
+        anchors.bottomMargin: 14
         spacing: 10
 
-        // Sub-barra compacta (desplegables de 40 px exactamente proporcionados)
+        // Sub-barra compacta con desplegables blancos estilizados (40px altura)
         RowLayout {
             Layout.fillWidth: true
             spacing: 8
@@ -173,9 +177,9 @@ Item {
                 radius: 999
                 color: theme.pineSoft
                 implicitHeight: 28
-                implicitWidth: hBadge.implicitWidth + 24
+                implicitWidth: hTagTxt.implicitWidth + 24
                 Text {
-                    id: hBadge
+                    id: hTagTxt
                     anchors.centerIn: parent
                     text: "HISTÓRICO"
                     font.pixelSize: 12
@@ -184,15 +188,13 @@ Item {
                 }
             }
 
-            ComboBox {
-                id: campACombo
-                implicitWidth: 112
+            StyledComboBox {
+                implicitWidth: 118
                 implicitHeight: 40
+                font.pixelSize: 13
                 model: root.campaigns
                 textRole: "label"
                 currentIndex: 0
-                font.pixelSize: 14
-                font.bold: true
                 onActivated: {
                     root.campAKey = root.campaigns[currentIndex].key
                     root.selectedHistRow = 0
@@ -203,241 +205,205 @@ Item {
                 text: "vs"
                 font.pixelSize: 13
                 font.bold: true
-                color: theme.textSecondary
+                color: theme.textMuted
             }
 
-            ComboBox {
-                id: campBCombo
-                implicitWidth: 112
+            StyledComboBox {
+                implicitWidth: 118
                 implicitHeight: 40
+                font.pixelSize: 13
                 model: root.campaigns
                 textRole: "label"
-                currentIndex: 1
-                font.pixelSize: 14
-                font.bold: true
+                currentIndex: 4 // 2021/22 para mostrar contraste claro de serie
                 onActivated: {
                     root.campBKey = root.campaigns[currentIndex].key
                     root.selectedHistRow = 0
                 }
             }
 
-            ComboBox {
-                id: ghHistCombo
-                implicitWidth: 224
+            StyledComboBox {
+                implicitWidth: 184
                 implicitHeight: 40
-                model: [
-                    { id: 2, label: "Invernadero 2 · Lechuga" },
-                    { id: 1, label: "Invernadero 1 · Tomate" },
-                    { id: 3, label: "Invernadero 3 · Pimiento" }
-                ]
-                textRole: "label"
+                font.pixelSize: 13
+                model: root.ghLabels
+                textRole: "comboLabel"
                 currentIndex: 0
-                font.pixelSize: 14
-                font.bold: true
                 onActivated: {
-                    var ids = [2, 1, 3]
-                    root.histGhId = ids[currentIndex]
+                    root.histGhId = root.ghLabels[currentIndex].id
                     root.selectedHistRow = 0
                 }
             }
 
             Item { Layout.fillWidth: true }
-
-            Text {
-                text: "10 años vista · Datos no tiempo real"
-                font.pixelSize: 12
-                color: theme.textSecondary
-            }
         }
 
-        // Cuerpo principal: Gráfica comparativa izquierda + Tabla derecha
+        // Split 61% / 39% exacto a .hist-grid
         RowLayout {
+            id: histSplit
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: 12
+            spacing: 14
 
-            // Caja de gráfica
+            // Tarjeta izquierda (61%): Gráfica comparativa
             Rectangle {
-                Layout.fillWidth: true
+                Layout.preferredWidth: Math.round((histSplit.width - histSplit.spacing) * 0.61)
                 Layout.fillHeight: true
-                radius: theme.cardRadius
-                color: theme.bgCard
-                border.color: theme.borderDefault
+                radius: 16
+                color: theme.cardBg
+                border.color: theme.borderCard
                 border.width: 1
+                clip: true
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 14
+                    anchors.leftMargin: 18
+                    anchors.rightMargin: 18
+                    anchors.topMargin: 16
+                    anchors.bottomMargin: 16
                     spacing: 8
 
-                    // Fila 1: Granularidad Diaria / Mensual / Anual + Navegación de periodo
+                    // Fila superior: Inv. X (Cultivo) + < Marzo > | Diaria Mensual Anual
                     RowLayout {
                         Layout.fillWidth: true
                         spacing: 8
 
+                        Text {
+                            text: root.ghTitleText
+                            font.family: theme.fontSerif
+                            font.pixelSize: 16
+                            font.bold: true
+                            color: theme.textPrimary
+                        }
+
+                        // Stepper periodo < Marzo >
                         Rectangle {
-                            radius: 9
-                            color: theme.bgCardSoft
-                            border.color: theme.borderDefault
-                            implicitHeight: 36
-                            implicitWidth: rangeRow.implicitWidth + 8
+                            visible: root.histRange !== "anual"
+                            implicitHeight: 34
+                            implicitWidth: perNavRow.implicitWidth + 8
+                            radius: 8
+                            color: theme.cardSoft
+                            border.color: theme.borderCard
                             Row {
-                                id: rangeRow
+                                id: perNavRow
                                 anchors.centerIn: parent
-                                spacing: 4
+                                spacing: 2
+                                Text {
+                                    width: 28; height: 30
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                    text: "‹"
+                                    font.pixelSize: 16; font.bold: true; color: theme.textPrimary
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.stepPeriod(-1) }
+                                }
+                                Text {
+                                    width: 68; height: 30
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                    text: root.dataset.periodLabel
+                                    font.pixelSize: 12; font.bold: true; color: theme.textPrimary
+                                }
+                                Text {
+                                    width: 28; height: 30
+                                    horizontalAlignment: Text.AlignHCenter
+                                    verticalAlignment: Text.AlignVCenter
+                                    text: "›"
+                                    font.pixelSize: 16; font.bold: true; color: theme.textPrimary
+                                    MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.stepPeriod(1) }
+                                }
+                            }
+                        }
+
+                        Text {
+                            visible: root.histRange === "anual"
+                            text: root.dataset.periodLabel
+                            font.pixelSize: 12
+                            font.bold: true
+                            color: theme.textMuted
+                        }
+
+                        Item { Layout.fillWidth: true }
+
+                        // Segmentado Diaria | Mensual | Anual
+                        Rectangle {
+                            radius: 10
+                            color: theme.segGroupBg
+                            implicitHeight: 40
+                            implicitWidth: hSegRow.implicitWidth + 8
+                            Row {
+                                id: hSegRow
+                                anchors.centerIn: parent
+                                spacing: 3
                                 Repeater {
                                     model: [
                                         { key: "diaria", label: "Diaria" },
                                         { key: "mensual", label: "Mensual" },
                                         { key: "anual", label: "Anual" }
                                     ]
-                                    delegate: Button {
+                                    delegate: Rectangle {
                                         required property var modelData
                                         readonly property bool isSel: root.histRange === modelData.key
-                                        implicitHeight: 28
-                                        implicitWidth: 72
-                                        background: Rectangle {
-                                            radius: 6
-                                            color: isSel ? theme.pine : "transparent"
-                                        }
-                                        contentItem: Text {
+                                        implicitHeight: 34
+                                        implicitWidth: hSegTxt.implicitWidth + 16
+                                        radius: 8
+                                        color: isSel ? theme.cardBg : "transparent"
+                                        Text {
+                                            id: hSegTxt
+                                            anchors.centerIn: parent
                                             text: modelData.label
                                             font.pixelSize: 12
                                             font.bold: true
-                                            color: isSel ? "#FFFFFF" : theme.textSecondary
-                                            horizontalAlignment: Text.AlignHCenter
-                                            verticalAlignment: Text.AlignVCenter
+                                            color: isSel ? theme.textPrimary : "#6B665C"
                                         }
-                                        onClicked: {
-                                            root.histRange = modelData.key
-                                            root.selectedHistRow = 0
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: {
+                                                root.histRange = modelData.key
+                                                root.selectedHistRow = 0
+                                            }
                                         }
                                     }
                                 }
                             }
                         }
-
-                        Item { Layout.fillWidth: true }
-
-                        Button {
-                            visible: root.histRange !== "anual"
-                            text: "<"
-                            implicitWidth: 34
-                            implicitHeight: 34
-                            background: Rectangle { radius: 8; color: theme.bgCardSoft; border.color: theme.borderDefault }
-                            contentItem: Text { text: parent.text; font.bold: true; color: theme.textPrimary; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                            onClicked: root.stepPeriod(-1)
-                        }
-
-                        Text {
-                            text: root.dataset.periodLabel
-                            font.pixelSize: 13
-                            font.bold: true
-                            color: theme.textPrimary
-                        }
-
-                        Button {
-                            visible: root.histRange !== "anual"
-                            text: ">"
-                            implicitWidth: 34
-                            implicitHeight: 34
-                            background: Rectangle { radius: 8; color: theme.bgCardSoft; border.color: theme.borderDefault }
-                            contentItem: Text { text: parent.text; font.bold: true; color: theme.textPrimary; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-                            onClicked: root.stepPeriod(1)
-                        }
                     }
 
-                    // Fila 2: Conmutadores planos centrados dentro de la caja (sin óvalos pesados)
+                    // Fila centrada plana con checkboxes SVG idénticos a var-chip-row
                     Row {
                         Layout.alignment: Qt.AlignHCenter
-                        spacing: 16
+                        spacing: 14
 
-                        // Temperatura
                         MouseArea {
-                            width: tRow.implicitWidth + 8
-                            height: 24
-                            cursorShape: Qt.PointingHandCursor
+                            width: c1.implicitWidth + 12; height: 28; cursorShape: Qt.PointingHandCursor
                             onClicked: root.showTemp = !root.showTemp
                             Row {
-                                id: tRow
-                                anchors.centerIn: parent
-                                spacing: 6
-                                Rectangle {
-                                    width: 10
-                                    height: 10
-                                    radius: 2
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    color: root.showTemp ? theme.tempLineA : "transparent"
-                                    border.color: theme.tempLineA
-                                    border.width: 1.5
-                                }
-                                Text {
-                                    text: "Temperatura"
-                                    font.pixelSize: 12
-                                    font.bold: root.showTemp
-                                    color: root.showTemp ? theme.textPrimary : theme.textMuted
-                                }
+                                id: c1; anchors.centerIn: parent; spacing: 6
+                                SvgIcon { anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; iconName: root.showTemp ? "boxOn" : "boxOff" }
+                                Text { anchors.verticalCenter: parent.verticalCenter; text: "Temp (°C)"; font.pixelSize: 12; font.bold: root.showTemp; color: root.showTemp ? theme.pine : theme.textMuted }
                             }
                         }
 
-                        // Suelo
                         MouseArea {
-                            width: sRow.implicitWidth + 8
-                            height: 24
-                            cursorShape: Qt.PointingHandCursor
+                            width: c2.implicitWidth + 12; height: 28; cursorShape: Qt.PointingHandCursor
                             onClicked: root.showSoil = !root.showSoil
                             Row {
-                                id: sRow
-                                anchors.centerIn: parent
-                                spacing: 6
-                                Rectangle {
-                                    width: 10
-                                    height: 10
-                                    radius: 2
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    color: root.showSoil ? theme.soilLineA : "transparent"
-                                    border.color: theme.soilLineA
-                                    border.width: 1.5
-                                }
-                                Text {
-                                    text: "Suelo"
-                                    font.pixelSize: 12
-                                    font.bold: root.showSoil
-                                    color: root.showSoil ? theme.textPrimary : theme.textMuted
-                                }
+                                id: c2; anchors.centerIn: parent; spacing: 6
+                                SvgIcon { anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; iconName: root.showSoil ? "boxOn" : "boxOff" }
+                                Text { anchors.verticalCenter: parent.verticalCenter; text: "Suelo (%)"; font.pixelSize: 12; font.bold: root.showSoil; color: root.showSoil ? theme.pine : theme.textMuted }
                             }
                         }
 
-                        // Averías
                         MouseArea {
-                            width: eRow.implicitWidth + 8
-                            height: 24
-                            cursorShape: Qt.PointingHandCursor
+                            width: c3.implicitWidth + 12; height: 28; cursorShape: Qt.PointingHandCursor
                             onClicked: root.showEvents = !root.showEvents
                             Row {
-                                id: eRow
-                                anchors.centerIn: parent
-                                spacing: 6
-                                Rectangle {
-                                    width: 10
-                                    height: 10
-                                    radius: 5
-                                    anchors.verticalCenter: parent.verticalCenter
-                                    color: root.showEvents ? theme.critText : "transparent"
-                                    border.color: theme.critText
-                                    border.width: 1.5
-                                }
-                                Text {
-                                    text: "Averías"
-                                    font.pixelSize: 12
-                                    font.bold: root.showEvents
-                                    color: root.showEvents ? theme.textPrimary : theme.textMuted
-                                }
+                                id: c3; anchors.centerIn: parent; spacing: 6
+                                SvgIcon { anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; iconName: root.showEvents ? "boxOn" : "boxOff" }
+                                Text { anchors.verticalCenter: parent.verticalCenter; text: "Averías"; font.pixelSize: 12; font.bold: root.showEvents; color: root.showEvents ? theme.pine : theme.textMuted }
                             }
                         }
                     }
 
-                    // Gráfica Canvas
                     ChartCanvas {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
@@ -452,119 +418,198 @@ Item {
                         xLabels: root.dataset.xLabels
                         events: root.dataset.events
                         selectedEventIdx: root.selectedHistRow
-                        campALabel: root.dataset.campALabel
-                        campBLabel: root.dataset.campBLabel
                         onEventPointClicked: function(idx) { root.selectedHistRow = idx }
                     }
 
-                    // Leyenda de líneas sólida vs discontinua
-                    Row {
-                        Layout.alignment: Qt.AlignHCenter
-                        spacing: 16
-                        Text {
-                            text: "— " + root.dataset.campALabel + " (sólida)   -- " + root.dataset.campBLabel + " (discontinua)   ▼ alarma/avería"
-                            font.pixelSize: 12
-                            color: theme.textSecondary
-                        }
+                    // Leyenda de líneas con colores exactos del HTML
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 14
+                        Text { visible: root.showTemp; text: "<span style='color:#2D523A;'>━━</span> Temp " + root.dataset.campALabel; textFormat: Text.RichText; font.pixelSize: 12; font.bold: true; color: theme.textMedium }
+                        Text { visible: root.showTemp; text: "<span style='color:#9A9488;'>┅┅</span> Temp " + root.dataset.campBLabel; textFormat: Text.RichText; font.pixelSize: 12; font.bold: true; color: theme.textMedium }
+                        Text { visible: root.showSoil; text: "<span style='color:#2C6D8E;'>━━</span> Suelo " + root.dataset.campALabel; textFormat: Text.RichText; font.pixelSize: 12; font.bold: true; color: theme.textMedium }
+                        Text { visible: root.showSoil; text: "<span style='color:#8BB5CA;'>┅┅</span> Suelo " + root.dataset.campBLabel; textFormat: Text.RichText; font.pixelSize: 12; font.bold: true; color: theme.textMedium }
+                        Text { visible: root.showEvents; text: "<span style='color:#B83328;'>▼</span> Evento"; textFormat: Text.RichText; font.pixelSize: 12; font.bold: true; color: theme.textMedium }
                     }
                 }
             }
 
-            // Tabla comparativa derecha + Exportar
+            // Tarjeta derecha (39%): Registro (Campaña | Acciones) + tabla + Exportar CSV
             Rectangle {
-                Layout.preferredWidth: 295
+                Layout.fillWidth: true
                 Layout.fillHeight: true
-                radius: theme.cardRadius
-                color: theme.bgCard
-                border.color: theme.borderDefault
+                radius: 16
+                color: theme.cardBg
+                border.color: theme.borderCard
                 border.width: 1
+                clip: true
 
                 ColumnLayout {
                     anchors.fill: parent
-                    anchors.margins: 14
-                    spacing: 10
+                    anchors.margins: 18
+                    spacing: 12
 
-                    Text {
-                        text: "Incidencias del periodo"
-                        font.family: theme.fontSerif
-                        font.pixelSize: 16
-                        font.bold: true
-                        color: theme.textPrimary
-                    }
-
-                    ListView {
+                    RowLayout {
                         Layout.fillWidth: true
-                        Layout.fillHeight: true
-                        clip: true
-                        spacing: 6
-                        model: root.dataset.events
-
-                        delegate: Rectangle {
-                            required property var modelData
-                            required property int index
-                            readonly property bool isSel: root.selectedHistRow === index
-                            width: ListView.view.width
-                            height: 54
-                            radius: 9
-                            color: isSel ? theme.critBg : theme.bgCardSoft
-                            border.color: isSel ? theme.critBorder : theme.borderDefault
-                            border.width: isSel ? 1.5 : 1
-
-                            RowLayout {
-                                anchors.fill: parent
-                                anchors.leftMargin: 10
-                                anchors.rightMargin: 10
-                                spacing: 8
-                                Text {
-                                    text: modelData.fecha
-                                    font.pixelSize: 12
-                                    font.bold: true
-                                    color: theme.textSecondary
-                                    Layout.preferredWidth: 50
-                                }
-                                Text {
-                                    Layout.fillWidth: true
-                                    text: modelData.evento
-                                    font.pixelSize: 12
-                                    font.bold: isSel
-                                    color: theme.textPrimary
-                                    elide: Text.ElideRight
-                                }
-                                Text {
-                                    text: modelData.valor
-                                    font.pixelSize: 12
-                                    font.bold: true
-                                    color: isSel ? theme.critText : theme.pine
-                                }
-                            }
-
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.selectedHistRow = index
-                            }
-                        }
-                    }
-
-                    Button {
-                        Layout.fillWidth: true
-                        implicitHeight: 46
-                        text: "Exportar comparativa CSV"
-                        background: Rectangle {
-                            radius: 10
-                            color: theme.bgCardSoft
-                            border.color: theme.borderStrong
-                            border.width: 1
-                        }
-                        contentItem: Text {
-                            text: parent.text
-                            font.pixelSize: 13
+                        Text {
+                            text: "Registro"
+                            font.family: theme.fontSerif
+                            font.pixelSize: 16
                             font.bold: true
                             color: theme.textPrimary
-                            horizontalAlignment: Text.AlignHCenter
-                            verticalAlignment: Text.AlignVCenter
                         }
-                        onClicked: root.exportRequested()
+                        Item { Layout.fillWidth: true }
+                        Rectangle {
+                            radius: 10
+                            color: theme.segGroupBg
+                            implicitHeight: 40
+                            implicitWidth: rTabRow.implicitWidth + 8
+                            Row {
+                                id: rTabRow
+                                anchors.centerIn: parent
+                                spacing: 3
+                                Repeater {
+                                    model: ["Campaña", "Acciones (" + root.actionLog.length + ")"]
+                                    delegate: Rectangle {
+                                        required property string modelData
+                                        required property int index
+                                        readonly property bool isSel: root.rightTab === index
+                                        implicitHeight: 34
+                                        implicitWidth: rTabLbl.implicitWidth + 18
+                                        radius: 8
+                                        color: isSel ? theme.cardBg : "transparent"
+                                        Text {
+                                            id: rTabLbl
+                                            anchors.centerIn: parent
+                                            text: modelData
+                                            font.pixelSize: 12
+                                            font.bold: true
+                                            color: isSel ? theme.textPrimary : "#6B665C"
+                                        }
+                                        MouseArea {
+                                            anchors.fill: parent
+                                            cursorShape: Qt.PointingHandCursor
+                                            onClicked: root.rightTab = index
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Tabla Campaña (Fecha | Evento | Valor)
+                    ColumnLayout {
+                        visible: root.rightTab === 0
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: 0
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 36
+                            color: theme.cardSoft
+                            Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; height: 1; color: theme.borderCard }
+                            RowLayout {
+                                anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
+                                Text { Layout.preferredWidth: 56; text: "Fecha"; font.pixelSize: 13; font.bold: true; color: "#6B665C" }
+                                Text { Layout.fillWidth: true; text: "Evento"; font.pixelSize: 13; font.bold: true; color: "#6B665C" }
+                                Text { Layout.preferredWidth: 58; horizontalAlignment: Text.AlignRight; text: "Valor"; font.pixelSize: 13; font.bold: true; color: "#6B665C" }
+                            }
+                        }
+
+                        ListView {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            model: root.dataset.events
+                            delegate: Rectangle {
+                                required property var modelData
+                                required property int index
+                                readonly property bool isSel: root.selectedHistRow === index
+                                width: ListView.view.width
+                                height: 42
+                                color: isSel ? theme.pineSoft : "transparent"
+                                Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; height: 1; color: "#EFECE4" }
+                                RowLayout {
+                                    anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
+                                    Text { Layout.preferredWidth: 56; text: modelData.fecha; font.pixelSize: 13; font.bold: isSel; color: theme.textPrimary }
+                                    Text { Layout.fillWidth: true; text: modelData.evento; font.pixelSize: 13; font.bold: isSel; color: theme.textPrimary; elide: Text.ElideRight }
+                                    Text { Layout.preferredWidth: 58; horizontalAlignment: Text.AlignRight; text: modelData.valor; font.pixelSize: 13; font.bold: true; color: theme.textPrimary }
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: root.selectedHistRow = index
+                                }
+                            }
+                        }
+                    }
+
+                    // Tabla Acciones (Hora | Inv. | Acción)
+                    ColumnLayout {
+                        visible: root.rightTab === 1
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        spacing: 0
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            height: 36
+                            color: theme.cardSoft
+                            Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; height: 1; color: theme.borderCard }
+                            RowLayout {
+                                anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
+                                Text { Layout.preferredWidth: 48; text: "Hora"; font.pixelSize: 13; font.bold: true; color: "#6B665C" }
+                                Text { Layout.preferredWidth: 50; text: "Inv."; font.pixelSize: 13; font.bold: true; color: "#6B665C" }
+                                Text { Layout.fillWidth: true; text: "Acción"; font.pixelSize: 13; font.bold: true; color: "#6B665C" }
+                            }
+                        }
+
+                        ListView {
+                            Layout.fillWidth: true
+                            Layout.fillHeight: true
+                            clip: true
+                            model: root.actionLog
+                            delegate: Rectangle {
+                                required property var modelData
+                                width: ListView.view.width
+                                height: 48
+                                color: "transparent"
+                                Rectangle { anchors.bottom: parent.bottom; anchors.left: parent.left; anchors.right: parent.right; height: 1; color: "#EFECE4" }
+                                RowLayout {
+                                    anchors.fill: parent; anchors.leftMargin: 10; anchors.rightMargin: 10
+                                    Text { Layout.preferredWidth: 48; text: modelData.time; font.pixelSize: 12; font.bold: true; color: theme.textPrimary }
+                                    Text { Layout.preferredWidth: 50; text: modelData.gh; font.pixelSize: 12; color: theme.textPrimary }
+                                    Column {
+                                        Layout.fillWidth: true
+                                        Text { width: parent.width; elide: Text.ElideRight; text: modelData.title; font.pixelSize: 12; font.bold: true; color: theme.textPrimary }
+                                        Text { width: parent.width; elide: Text.ElideRight; text: modelData.detail; font.pixelSize: 11; color: theme.textMuted }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // Botón Exportar CSV
+                    Rectangle {
+                        Layout.fillWidth: true
+                        implicitHeight: 48
+                        radius: 11
+                        color: theme.secondaryBg
+                        border.color: theme.borderStrong
+                        border.width: 1
+                        Text {
+                            anchors.centerIn: parent
+                            text: "Exportar CSV"
+                            font.pixelSize: 14
+                            font.bold: true
+                            color: theme.textPrimary
+                        }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: root.exportRequested()
+                        }
                     }
                 }
             }

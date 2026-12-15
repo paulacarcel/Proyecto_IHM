@@ -7,7 +7,7 @@ Item {
 
     property string chartMode: "history" // "history" o "emergency"
 
-    // Propiedades modo "history"
+    // Modo "history"
     property bool showTemp: true
     property bool showSoil: false
     property bool showEvents: true
@@ -18,10 +18,8 @@ Item {
     property var xLabels: []
     property var events: []
     property int selectedEventIdx: 0
-    property string campALabel: "2025/26"
-    property string campBLabel: "2024/25"
 
-    // Propiedades modo "emergency"
+    // Modo "emergency"
     property var emergHistory: [3.4, 2.9, 2.4, 2.0, 1.8]
     property real safeThreshold: 5.0
 
@@ -79,177 +77,155 @@ Item {
         }
     }
 
-    Canvas {
-        id: canvas
+    Rectangle {
         anchors.fill: parent
+        color: "#FCFBF8"
+        border.color: "#E5E0D5"
+        border.width: 1
+        radius: 11
 
-        onPaint: {
-            var ctx = getContext("2d")
-            ctx.reset()
-            var w = width
-            var h = height
-            if (w < 40 || h < 40) return
+        Canvas {
+            id: canvas
+            anchors.fill: parent
+            anchors.margins: 2
 
-            ctx.font = "11px 'Helvetica Neue', sans-serif"
+            onPaint: {
+                var ctx = getContext("2d")
+                ctx.reset()
+                var w = width
+                var h = height
+                if (w < 40 || h < 40) return
 
-            if (root.chartMode === "emergency") {
-                var pts = root.emergHistory && root.emergHistory.length > 1 ? root.emergHistory : [3.4, 2.9, 2.4, 2.0, 1.8]
-                var padL = 42, padR = 16, padT = 20, padB = 26
-                var cw = w - padL - padR
-                var ch = h - padT - padB
-                var minY = 0
-                var maxY = 10
-                for (var ei = 0; ei < pts.length; ei++) {
-                    if (pts[ei] + 2 > maxY) maxY = Math.ceil(pts[ei] + 2)
-                }
-                var toEX = function(i) { return padL + (i / Math.max(1, pts.length - 1)) * cw }
-                var toEY = function(v) { return padT + ch - ((v - minY) / (maxY - minY)) * ch }
+                ctx.font = "11px 'Helvetica Neue', sans-serif"
 
-                var ticks = [0, 2, 5, 8]
-                if (maxY > 10) ticks.push(maxY)
-                for (var ti = 0; ti < ticks.length; ti++) {
-                    var ty = toEY(ticks[ti])
-                    ctx.strokeStyle = "#E5E0D5"
-                    ctx.lineWidth = 1
-                    ctx.beginPath()
-                    ctx.moveTo(padL, ty)
-                    ctx.lineTo(w - padR, ty)
-                    ctx.stroke()
-                    ctx.fillStyle = "#787368"
+                if (root.chartMode === "emergency") {
+                    var pts = root.emergHistory && root.emergHistory.length > 1 ? root.emergHistory : [3.4, 2.9, 2.4, 2.0, 1.8]
+                    var pL = 34, pR = 14, pT = 14, pB = 20
+                    var cw = w - pL - pR
+                    var ch = h - pT - pB
+                    var safeY = pT + ch - (5.0 / 10.0) * ch
+
+                    // Zona segura verde arriba y zona helada rosada abajo (exacto HTML)
+                    ctx.fillStyle = "#E7EFE8"
+                    ctx.fillRect(pL, pT, cw, safeY - pT)
+                    ctx.fillStyle = "#F9E5E3"
+                    ctx.fillRect(pL, safeY, cw, (pT + ch) - safeY)
+
+                    // Línea discontinua 5°
+                    ctx.strokeStyle = "#2F5D3D"
+                    ctx.lineWidth = 2
+                    root.drawDashed(ctx, pL, safeY, w - pR, safeY, 6, 4)
+
+                    ctx.font = "bold 11px 'Helvetica Neue', sans-serif"
+                    ctx.fillStyle = "#2F5D3D"
                     ctx.textAlign = "right"
-                    ctx.fillText(ticks[ti] + "°", padL - 6, ty + 4)
-                }
+                    ctx.fillText("5°", pL - 6, safeY + 4)
 
-                // Línea umbral seguro 5 °C
-                var safeY = toEY(root.safeThreshold)
-                ctx.strokeStyle = "#2D523A"
-                ctx.lineWidth = 1.6
-                root.drawDashed(ctx, padL, safeY, w - padR, safeY, 6, 4)
-                ctx.fillStyle = "#2D523A"
-                ctx.textAlign = "left"
-                ctx.fillText("Mínimo seguro 5,0 °C", padL + 6, safeY - 6)
-
-                // Área y curva térmica
-                var lastVal = pts[pts.length - 1]
-                var lineCol = lastVal >= root.safeThreshold ? "#2D523A" : "#B22A1E"
-                ctx.fillStyle = lastVal >= root.safeThreshold ? "rgba(45,82,58,0.12)" : "rgba(178,42,30,0.12)"
-                ctx.beginPath()
-                ctx.moveTo(toEX(0), padT + ch)
-                for (var pi = 0; pi < pts.length; pi++) {
-                    ctx.lineTo(toEX(pi), toEY(pts[pi]))
-                }
-                ctx.lineTo(toEX(pts.length - 1), padT + ch)
-                ctx.closePath()
-                ctx.fill()
-
-                root.drawPolyline(ctx, pts, toEX, toEY, false, lineCol, 2.8)
-                for (var di = 0; di < pts.length; di++) {
-                    ctx.fillStyle = lineCol
-                    ctx.beginPath()
-                    ctx.arc(toEX(di), toEY(pts[di]), di === pts.length - 1 ? 4.5 : 3, 0, Math.PI * 2)
-                    ctx.fill()
-                }
-                ctx.fillStyle = "#787368"
-                ctx.textAlign = "right"
-                ctx.fillText("evolución reciente →", w - padR, h - 6)
-                return
-            }
-
-            // Modo "history"
-            var nPts = root.curTemp.length > 0 ? root.curTemp.length : Math.max(2, root.curSoil.length)
-            var showT = root.showTemp
-            var showS = root.showSoil
-            if (!showT && !showS) showT = true
-
-            var pL = 40
-            var pR = (showT && showS) ? 38 : 16
-            var pT = 16
-            var pB = 26
-            var cW = w - pL - pR
-            var cH = h - pT - pB
-            var toHX = function(idx) { return pL + (idx / Math.max(1, nPts - 1)) * cW }
-            var toHYT = function(v) { return pT + cH - ((v + 5) / 40.0) * cH }
-            var toHYS = function(v) { return pT + cH - (v / 100.0) * cH }
-
-            if (showT) {
-                var tTicks = [-5, 5, 15, 25, 35]
-                for (var k = 0; k < tTicks.length; k++) {
-                    var yT = toHYT(tTicks[k])
-                    ctx.strokeStyle = "#E5E0D5"
-                    ctx.lineWidth = 1
-                    ctx.beginPath()
-                    ctx.moveTo(pL, yT)
-                    ctx.lineTo(w - pR, yT)
-                    ctx.stroke()
+                    ctx.font = "11px 'Helvetica Neue', sans-serif"
                     ctx.fillStyle = "#787368"
-                    ctx.textAlign = "right"
-                    ctx.fillText(tTicks[k] + "°", pL - 6, yT + 4)
+                    ctx.fillText("9°", pL - 6, pT + 12)
+                    ctx.fillText("0°", pL - 6, pT + ch)
+
+                    var lastVal = pts[pts.length - 1]
+                    var lineCol = lastVal >= root.safeThreshold ? "#2F5D3D" : "#B83328"
+                    var toEX = function(i) { return pL + (i / Math.max(1, pts.length - 1)) * cw }
+                    var toEY = function(v) { return pT + ch - (Math.max(0, Math.min(10, v)) / 10.0) * ch }
+                    root.drawPolyline(ctx, pts, toEX, toEY, false, lineCol, 3.0)
+                    return
                 }
-                if (showS) {
-                    var sTicks = [0, 25, 50, 75, 100]
-                    for (var ks = 0; ks < sTicks.length; ks++) {
-                        var yS = toHYS(sTicks[ks])
+
+                // Modo "history" exacto al SVG HTML
+                var nPts = root.curTemp.length > 0 ? root.curTemp.length : Math.max(2, root.curSoil.length)
+                var showT = root.showTemp
+                var showS = root.showSoil
+                if (!showT && !showS) showT = true
+
+                var padL = 40
+                var padR = (showT && showS) ? 44 : 18
+                var padT = 16
+                var padB = 26
+                var chartW = w - padL - padR
+                var chartH = h - padT - padB
+                var toHX = function(idx) { return padL + (idx / Math.max(1, nPts - 1)) * chartW }
+                var toHYT = function(v) { return padT + chartH - ((v + 5) / 40.0) * chartH }
+                var toHYS = function(v) { return padT + chartH - (v / 100.0) * chartH }
+
+                if (showT) {
+                    var tTicks = [-5, 5, 15, 25, 35]
+                    for (var k = 0; k < tTicks.length; k++) {
+                        var yT = toHYT(tTicks[k])
+                        ctx.strokeStyle = "#E5E0D5"
+                        ctx.lineWidth = 1
+                        ctx.beginPath()
+                        ctx.moveTo(padL, yT)
+                        ctx.lineTo(w - padR, yT)
+                        ctx.stroke()
+                        ctx.fillStyle = "#787368"
+                        ctx.textAlign = "right"
+                        ctx.fillText(tTicks[k] + "°", padL - 6, yT + 4)
+                    }
+                    if (showS) {
+                        var sTicks = [0, 25, 50, 75, 100]
+                        for (var ks = 0; ks < sTicks.length; ks++) {
+                            var yS = toHYS(sTicks[ks])
+                            ctx.fillStyle = "#3A7898"
+                            ctx.textAlign = "left"
+                            ctx.fillText(sTicks[ks] + "%", w - padR + 5, yS + 4)
+                        }
+                    }
+                } else {
+                    var sOnlyTicks = [0, 25, 50, 75, 100]
+                    for (var kso = 0; kso < sOnlyTicks.length; kso++) {
+                        var ySO = toHYS(sOnlyTicks[kso])
+                        ctx.strokeStyle = "#E5E0D5"
+                        ctx.lineWidth = 1
+                        ctx.beginPath()
+                        ctx.moveTo(padL, ySO)
+                        ctx.lineTo(w - padR, ySO)
+                        ctx.stroke()
                         ctx.fillStyle = "#3A7898"
-                        ctx.textAlign = "left"
-                        ctx.fillText(sTicks[ks] + "%", w - pR + 5, yS + 4)
+                        ctx.textAlign = "right"
+                        ctx.fillText(sOnlyTicks[kso] + "%", padL - 6, ySO + 4)
                     }
                 }
-            } else {
-                var sOnlyTicks = [0, 25, 50, 75, 100]
-                for (var kso = 0; kso < sOnlyTicks.length; kso++) {
-                    var ySO = toHYS(sOnlyTicks[kso])
-                    ctx.strokeStyle = "#E5E0D5"
-                    ctx.lineWidth = 1
-                    ctx.beginPath()
-                    ctx.moveTo(pL, ySO)
-                    ctx.lineTo(w - pR, ySO)
-                    ctx.stroke()
-                    ctx.fillStyle = "#3A7898"
-                    ctx.textAlign = "right"
-                    ctx.fillText(sOnlyTicks[kso] + "%", pL - 6, ySO + 4)
+
+                // Etiquetas X
+                ctx.fillStyle = "#787368"
+                ctx.textAlign = "center"
+                for (var li = 0; li < root.xLabels.length; li++) {
+                    var lb = root.xLabels[li]
+                    ctx.fillText(lb.text, toHX(lb.idx), h - 6)
                 }
-            }
 
-            // Etiquetas eje X
-            ctx.fillStyle = "#787368"
-            ctx.textAlign = "center"
-            for (var li = 0; li < root.xLabels.length; li++) {
-                var lb = root.xLabels[li]
-                ctx.fillText(lb.text, toHX(lb.idx), h - 6)
-            }
+                // Suelo (B discontinua #8BB5CA, A sólida #2C6D8E)
+                if (showS) {
+                    root.drawPolyline(ctx, root.oldSoil, toHX, toHYS, true, "#8BB5CA", 2.1)
+                    root.drawPolyline(ctx, root.curSoil, toHX, toHYS, false, "#2C6D8E", 2.8)
+                }
 
-            // Curvas suelo (campaña B discontinua, campaña A sólida)
-            if (showS) {
-                root.drawPolyline(ctx, root.oldSoil, toHX, toHYS, true, "#8BB5CA", 2.0)
-                root.drawPolyline(ctx, root.curSoil, toHX, toHYS, false, "#3A7898", 2.4)
-            }
+                // Temperatura (B discontinua #9A9488, A sólida #2D523A)
+                if (showT) {
+                    root.drawPolyline(ctx, root.oldTemp, toHX, toHYT, true, "#9A9488", 2.1)
+                    root.drawPolyline(ctx, root.curTemp, toHX, toHYT, false, "#2D523A", 2.9)
+                }
 
-            // Curvas temperatura (campaña B discontinua, campaña A sólida)
-            if (showT) {
-                root.drawPolyline(ctx, root.oldTemp, toHX, toHYT, true, "#B57E4A", 2.0)
-                root.drawPolyline(ctx, root.curTemp, toHX, toHYT, false, "#2D523A", 2.8)
-            }
-
-            // Marcadores de averías / alarmas (triángulos rojos)
-            if (root.showEvents && root.events) {
-                for (var evi = 0; evi < root.events.length; evi++) {
-                    var ev = root.events[evi]
-                    var ex = toHX(ev.idx)
-                    var refVal = showT && root.curTemp[ev.idx] !== undefined ? toHYT(root.curTemp[ev.idx]) : toHYS(root.curSoil[ev.idx] || 50)
-                    var ey = Math.max(pT + 14, refVal - 10)
-                    var selected = evi === root.selectedEventIdx
-                    ctx.fillStyle = selected ? "#B22A1E" : "#D66056"
-                    ctx.beginPath()
-                    ctx.moveTo(ex, ey + 6)
-                    ctx.lineTo(ex - (selected ? 7 : 5.5), ey - 6)
-                    ctx.lineTo(ex + (selected ? 7 : 5.5), ey - 6)
-                    ctx.closePath()
-                    ctx.fill()
-                    if (selected) {
-                        ctx.strokeStyle = "#B22A1E"
-                        ctx.lineWidth = 1.2
+                // Triángulos rojos de averías
+                if (root.showEvents && root.events) {
+                    for (var evi = 0; evi < root.events.length; evi++) {
+                        var ev = root.events[evi]
+                        var ex = toHX(ev.idx)
+                        var yAnchor = showT && root.curTemp[ev.idx] !== undefined ? toHYT(root.curTemp[ev.idx]) : toHYS(root.curSoil[ev.idx] || 50)
+                        var ey = Math.max(padT + 14, yAnchor - 10)
+                        var sel = evi === root.selectedEventIdx
+                        ctx.fillStyle = sel ? "#98271D" : "#B83328"
+                        ctx.strokeStyle = "#FCFBF8"
+                        ctx.lineWidth = 1.5
                         ctx.beginPath()
-                        ctx.arc(ex, ey - 1, 10, 0, Math.PI * 2)
+                        ctx.moveTo(ex - 6.5, ey - 9)
+                        ctx.lineTo(ex + 6.5, ey - 9)
+                        ctx.lineTo(ex, ey)
+                        ctx.closePath()
+                        ctx.fill()
                         ctx.stroke()
                     }
                 }
@@ -263,7 +239,7 @@ Item {
         onClicked: function(mouse) {
             var nPts = root.curTemp.length > 0 ? root.curTemp.length : Math.max(2, root.curSoil.length)
             var pL = 40
-            var pR = (root.showTemp && root.showSoil) ? 38 : 16
+            var pR = (root.showTemp && root.showSoil) ? 38 : 18
             var cW = Math.max(1, root.width - pL - pR)
             var bestIdx = 0
             var bestDist = 99999
@@ -275,9 +251,7 @@ Item {
                     bestIdx = i
                 }
             }
-            if (bestDist < 36) {
-                root.eventPointClicked(bestIdx)
-            }
+            if (bestDist < 36) root.eventPointClicked(bestIdx)
         }
     }
 }
