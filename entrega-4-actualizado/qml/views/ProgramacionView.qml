@@ -147,8 +147,8 @@ Item {
                     spacing: 10
 
                     SvgIcon {
-                        width: 40
-                        height: 40
+                        Layout.preferredWidth: 40
+                        Layout.preferredHeight: 40
                         iconName: root.selectedGh ? root.selectedGh.crop : "Tomate"
                     }
 
@@ -200,6 +200,7 @@ Item {
                     spacing: 14
 
                     StepperControl {
+                        Layout.preferredWidth: 0
                         Layout.fillWidth: true
                         label: "Humedad mínima"
                         rangeHint: "20–80 %"
@@ -214,6 +215,7 @@ Item {
                     }
 
                     StepperControl {
+                        Layout.preferredWidth: 0
                         Layout.fillWidth: true
                         label: "Cantidad de agua"
                         rangeHint: "1–20 mm"
@@ -228,6 +230,7 @@ Item {
                     }
 
                     StepperControl {
+                        Layout.preferredWidth: 0
                         Layout.fillWidth: true
                         label: "Temp. mínima riego"
                         rangeHint: "5–30 °C"
@@ -334,8 +337,8 @@ Item {
                     Layout.fillWidth: true
                     spacing: 10
                     SvgIcon {
-                        width: 40
-                        height: 40
+                        Layout.preferredWidth: 40
+                        Layout.preferredHeight: 40
                         iconName: root.selectedGh ? root.selectedGh.crop : "Tomate"
                     }
                     Rectangle {
@@ -364,7 +367,9 @@ Item {
                     spacing: 20
 
                     ColumnLayout {
+                        Layout.preferredWidth: 0
                         Layout.fillWidth: true
+                        Layout.alignment: Qt.AlignTop
                         spacing: 8
                         StepperControl {
                             Layout.fillWidth: true
@@ -382,7 +387,8 @@ Item {
                             onKeypadRequested: root.requestKeypad("tempObj", "Temperatura objetivo", "°C", root.tempObj, 5, 40)
                         }
 
-                        Row {
+                        Flow {
+                            Layout.fillWidth: true
                             spacing: 8
                             Rectangle {
                                 implicitHeight: 38
@@ -406,6 +412,7 @@ Item {
                     }
 
                     ColumnLayout {
+                        Layout.preferredWidth: 0
                         Layout.fillWidth: true
                         Layout.alignment: Qt.AlignTop
                         StepperControl {
@@ -430,13 +437,16 @@ Item {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    implicitHeight: 42
+                    Layout.preferredHeight: Math.max(44, protTxt.implicitHeight + 18)
                     radius: 10
                     color: theme.badgeOkBg
                     Text {
-                        anchors.verticalCenter: parent.verticalCenter
-                        anchors.left: parent.left
+                        id: protTxt
+                        anchors.fill: parent
                         anchors.leftMargin: 12
+                        anchors.rightMargin: 12
+                        verticalAlignment: Text.AlignVCenter
+                        wrapMode: Text.WordWrap
                         text: "<b>Protección automática activa:</b> cualquier variación de temperatura ≥ 10 °C pedirá confirmación previa antes de aplicarse."
                         textFormat: Text.RichText
                         font.pixelSize: 13

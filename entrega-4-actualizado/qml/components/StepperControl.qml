@@ -4,6 +4,7 @@ import QtQuick.Layouts
 
 Item {
     id: root
+    implicitWidth: 200
     implicitHeight: ctrlHeight + 24
 
     Theme { id: theme }
@@ -60,7 +61,7 @@ Item {
                     Layout.preferredWidth: root.ctrlHeight
                     Layout.fillHeight: true
                     radius: 10
-                    color: minusMa.containsMouse ? theme.pineSoft : "#F4F7F3"
+                    color: minusMa.containsMouse ? theme.pineSoft : theme.cardBg
 
                     // Borde interior recto manteniendo esquinas izquierdas redondeadas
                     Rectangle {
@@ -83,7 +84,7 @@ Item {
                         anchors.bottom: parent.bottom
                         anchors.right: parent.right
                         width: 1
-                        color: "#A9C2AF"
+                        color: theme.borderDefault
                     }
                     MouseArea {
                         id: minusMa
@@ -147,7 +148,7 @@ Item {
                     Layout.preferredWidth: root.ctrlHeight
                     Layout.fillHeight: true
                     radius: 10
-                    color: plusMa.containsMouse ? theme.pineSoft : "#F4F7F3"
+                    color: plusMa.containsMouse ? theme.pineSoft : theme.cardBg
 
                     // Borde interior recto manteniendo esquinas derechas redondeadas
                     Rectangle {
@@ -163,7 +164,7 @@ Item {
                         anchors.bottom: parent.bottom
                         anchors.left: parent.left
                         width: 1
-                        color: "#A9C2AF"
+                        color: theme.borderDefault
                     }
                     Text {
                         anchors.centerIn: parent
@@ -185,14 +186,14 @@ Item {
                 }
             }
 
-            // Borde fino verde continuo por encima conectando −, valor y +
+            // Borde neutro continuo por encima conectando −, valor y + (exacto HTML)
             Rectangle {
                 anchors.fill: parent
                 z: 5
                 color: "transparent"
                 radius: 11
-                border.color: "#7E9E88"
-                border.width: 1.5
+                border.color: theme.borderStrong
+                border.width: 1
             }
         }
     }

@@ -322,16 +322,28 @@ ApplicationWindow {
 
     function setResolution(desktop) {
         isDesktopMode = desktop
-        if (desktop) keypadDialog.close()
-        var availW = Math.max(1066, Math.min(1920, Screen.desktopAvailableWidth - 40))
-        var targetW = desktop ? availW : 1024
-        var targetH = desktop ? Math.round(targetW * 600.0 / 1066.0) + 42 : 642
-        if (desktop && targetH > Screen.desktopAvailableHeight - 40) {
-            targetH = Screen.desktopAvailableHeight - 40
-            targetW = Math.round((targetH - 42) * 1066.0 / 600.0)
+        if (desktop) {
+            keypadDialog.close()
+            var scrW = (appWindow.Screen && appWindow.Screen.desktopAvailableWidth > 0)
+                       ? appWindow.Screen.desktopAvailableWidth : 1440
+            var scrH = (appWindow.Screen && appWindow.Screen.desktopAvailableHeight > 0)
+                       ? appWindow.Screen.desktopAvailableHeight : 900
+            var maxW = Math.max(1066, Math.min(1920, scrW - 24))
+            var maxH = Math.max(642, Math.min(1122, scrH - 24))
+            var targetW = maxW
+            var targetH = Math.round(targetW * 600.0 / 1066.0) + 42
+            if (targetH > maxH) {
+                targetH = maxH
+                targetW = Math.max(1066, Math.round((targetH - 42) * 1066.0 / 600.0))
+            }
+            appWindow.width = targetW
+            appWindow.height = targetH
+            if (scrW > targetW) appWindow.x = Math.round((scrW - targetW) / 2)
+            if (scrH > targetH) appWindow.y = Math.round((scrH - targetH) / 2)
+        } else {
+            appWindow.width = 1024
+            appWindow.height = 642
         }
-        appWindow.width = targetW
-        appWindow.height = targetH
     }
 
     function navigateTo(view, ghId) {
