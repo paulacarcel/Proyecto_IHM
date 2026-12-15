@@ -48,19 +48,29 @@ Item {
             height: root.ctrlHeight
             radius: 11
             color: theme.bgCanvas
-            border.color: theme.borderStrong
-            border.width: 1
             clip: true
 
             RowLayout {
                 anchors.fill: parent
+                anchors.margins: 1
                 spacing: 0
 
-                // Botón -
+                // Botón - conectado al bloque
                 Rectangle {
                     Layout.preferredWidth: root.ctrlHeight
                     Layout.fillHeight: true
-                    color: minusMa.containsMouse ? theme.pineSoft : theme.cardBg
+                    radius: 10
+                    color: minusMa.containsMouse ? theme.pineSoft : "#F4F7F3"
+
+                    // Borde interior recto manteniendo esquinas izquierdas redondeadas
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.right: parent.right
+                        width: 10
+                        color: parent.color
+                    }
+
                     Text {
                         anchors.centerIn: parent
                         text: "−"
@@ -73,7 +83,7 @@ Item {
                         anchors.bottom: parent.bottom
                         anchors.right: parent.right
                         width: 1
-                        color: theme.borderStrong
+                        color: "#A9C2AF"
                     }
                     MouseArea {
                         id: minusMa
@@ -132,17 +142,28 @@ Item {
                     }
                 }
 
-                // Botón +
+                // Botón + conectado al bloque
                 Rectangle {
                     Layout.preferredWidth: root.ctrlHeight
                     Layout.fillHeight: true
-                    color: plusMa.containsMouse ? theme.pineSoft : theme.cardBg
+                    radius: 10
+                    color: plusMa.containsMouse ? theme.pineSoft : "#F4F7F3"
+
+                    // Borde interior recto manteniendo esquinas derechas redondeadas
+                    Rectangle {
+                        anchors.top: parent.top
+                        anchors.bottom: parent.bottom
+                        anchors.left: parent.left
+                        width: 10
+                        color: parent.color
+                    }
+
                     Rectangle {
                         anchors.top: parent.top
                         anchors.bottom: parent.bottom
                         anchors.left: parent.left
                         width: 1
-                        color: theme.borderStrong
+                        color: "#A9C2AF"
                     }
                     Text {
                         anchors.centerIn: parent
@@ -162,6 +183,16 @@ Item {
                         }
                     }
                 }
+            }
+
+            // Borde fino verde continuo por encima conectando −, valor y +
+            Rectangle {
+                anchors.fill: parent
+                z: 5
+                color: "transparent"
+                radius: 11
+                border.color: "#7E9E88"
+                border.width: 1.5
             }
         }
     }

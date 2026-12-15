@@ -476,7 +476,7 @@ ApplicationWindow {
                     color: "#2D4A35"
                     implicitHeight: 24
                     implicitWidth: envTag.implicitWidth + 16
-                    Text { id: envTag; anchors.centerIn: parent; text: "Qt Quick · Entrega 4"; font.pixelSize: 12; font.bold: true; color: "#E7EFE8" }
+                    Text { id: envTag; anchors.centerIn: parent; text: "Entrega 4"; font.pixelSize: 12; font.bold: true; color: "#E7EFE8" }
                 }
 
                 Row {
