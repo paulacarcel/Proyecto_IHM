@@ -1,0 +1,2419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invernadero Automatizado · Sinóptico Botánico + Precisión Dieter Rams</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", Roboto, sans-serif;
+    background: #1C1B19;
+    color: #2A2925;
+    font-size: 14px;
+    line-height: 1.35;
+    -webkit-font-smoothing: antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ================= OUTER PREVIEW STUDIO BAR ================= */
+  .studio-bar {
+    position: sticky; top: 0; z-index: 50;
+    background: #151412; color: #F4F1EA;
+    padding: 9px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    border-bottom: 1px solid #2E2C28;
+  }
+  .studio-brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #EDE9DF; }
+  .studio-tag { background: #2D4A35; color: #E7EFE8; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+  .studio-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .studio-group { display: inline-flex; background: #24221F; padding: 3px; border-radius: 8px; gap: 3px; border: 1px solid #35322D; }
+  .studio-btn {
+    border: none; background: transparent; color: #BDB7AA;
+    padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .studio-btn:hover { color: #FFFFFF; background: #2F2C27; }
+  .studio-btn.active { background: #F4F1EA; color: #151412; }
+  .studio-btn-alert {
+    border: 1px solid #D96B5F; background: rgba(184, 51, 40, 0.22); color: #FAD9D5;
+    padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .studio-btn-alert:hover { background: #B83328; color: #FFFFFF; }
+
+  .studio-stage {
+    padding: 18px;
+    display: flex; justify-content: center; align-items: flex-start;
+    min-height: calc(100vh - 52px);
+    background: radial-gradient(circle at 50% 0%, #272522 0%, #171614 85%);
+  }
+
+  /* ================= HMI FRAME (1024x600 / 16:9 Proportional Desktop) ================= */
+  .hmi-scaler {
+    width: 1024px; height: 600px;
+    position: relative; flex-shrink: 0;
+  }
+  .hmi-frame {
+    width: 1024px; height: 600px;
+    background: #F5F2EB;
+    color: #2A2925;
+    border-radius: 14px;
+    border: 1px solid #DDD7CA;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.45);
+    display: flex; flex-direction: row;
+    overflow: hidden; position: relative;
+    transform-origin: top left;
+  }
+  .hmi-frame.desktop-mode {
+    width: 1066px; height: 600px;
+  }
+  .hmi-frame.desktop-mode .syn-bay .rams-val { font-size: 46px; line-height: 0.92; }
+
+  /* ================= SLIM LEFT SIDEBAR RAIL (88px) ================= */
+  .rail {
+    width: 88px; flex-shrink: 0;
+    background: #FAF8F4;
+    border-right: 1px solid #E2DDD2;
+    padding: 14px 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  }
+  .rail-emblem {
+    width: 46px; height: 46px; border-radius: 12px;
+    background: #ECEFE6; border: 1px solid #D3DBC9; color: #2D523A;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+  }
+  .rail-nav { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
+  .rail-btn {
+    width: 72px; min-height: 60px; padding: 6px 4px;
+    border-radius: 12px; border: 1px solid transparent;
+    background: transparent; color: #787368;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    font-size: 11.5px; font-weight: 600; cursor: pointer; position: relative;
+    transition: all 0.15s ease;
+  }
+  .rail-btn:hover { background: #F1EEE6; color: #2A2925; }
+  .rail-btn.active { background: #ECEFE6; border-color: #CBD6C1; color: #2D523A; }
+  .rail-badge {
+    position: absolute; top: 5px; right: 6px;
+    min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+    font-size: 11px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rail-badge.crit { background: #B83328; color: #FFFFFF; }
+  .rail-badge.warn { background: #C88A2E; color: #FFFFFF; }
+  .rail-badge.ok { display: none; }
+  .rail-lock {
+    position: absolute; top: 6px; right: 7px; color: #8A8478;
+    display: flex; align-items: center;
+  }
+  .rail-role-btn {
+    width: 74px; min-height: 60px; padding: 6px 4px;
+    border-radius: 12px; border: 1.5px solid #D5CFC2; background: #F4F1EA;
+    color: #3E3C36; font-size: 11px; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .rail-role-btn:hover { background: #EAE5DA; border-color: #B8B0A0; }
+  .rail-role-btn.supervisor { background: #2D523A; border-color: #22402C; color: #FFFFFF; }
+  .rail-role-kicker {
+    font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.72; line-height: 1;
+  }
+  .rail-help-btn {
+    width: 72px; min-height: 48px; padding: 5px 4px;
+    border-radius: 11px; border: 1px solid #E2DDD2; background: #F5F2EB;
+    color: #5C584F; font-size: 11px; font-weight: 600;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .rail-help-btn:hover { background: #ECE8DF; color: #2A2925; }
+
+  /* ================= RIGHT SHELL ================= */
+  .hmi-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar {
+    height: 54px; flex-shrink: 0;
+    padding: 4px 20px 0 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .breadcrumb {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-size: 20px; font-weight: 600; color: #2A2925; letter-spacing: -0.01em;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .breadcrumb-muted { color: #787368; cursor: pointer; }
+  .breadcrumb-muted:hover { color: #2D523A; }
+
+  .topbar-pills { display: flex; align-items: center; gap: 10px; }
+  .ext-pill {
+    height: 36px; padding: 0 13px; border-radius: 999px;
+    background: #FAF8F4; border: 1px solid #E2DDD2; color: #5C584F;
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12.5px; font-weight: 600;
+  }
+  .alert-pill {
+    height: 38px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid transparent; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+    font-size: 12.5px; font-weight: 700;
+  }
+  .alert-pill.ok { background: #E7EFE8; border-color: #C2D5C5; color: #2F5D3D; }
+  .alert-pill.warn { background: #F7E8CC; border-color: #DFC08A; color: #945F11; }
+  .alert-pill.crit { background: #F9DCD9; border-color: #E5A9A2; color: #B22A1E; }
+
+  .hmi-main {
+    flex: 1; min-height: 0;
+    padding: 8px 18px 14px 18px;
+    overflow-y: auto;
+    display: flex; flex-direction: column;
+  }
+  .view-panel { display: none; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
+  .view-panel.active { display: flex; }
+
+  /* ================= COMMON COMPONENTS ================= */
+  .card {
+    background: #FCFBF8;
+    border: 1px solid #DDD7CA;
+    border-radius: 16px;
+  }
+  .btn {
+    min-height: 48px; padding: 0 16px; border-radius: 11px;
+    font-size: 13.5px; font-weight: 600; border: 1px solid transparent;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.15s ease;
+  }
+  .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+  .btn-primary { background: #2D523A; color: #FFFFFF; }
+  .btn-primary:hover:not(:disabled) { background: #22402C; }
+  .btn-secondary { background: #F1EEE6; border-color: #D5CFC2; color: #2A2925; }
+  .btn-secondary:hover:not(:disabled) { background: #E7E2D6; }
+  .btn-danger { background: #B83328; color: #FFFFFF; }
+  .btn-danger:hover:not(:disabled) { background: #98271D; }
+  .btn-soft-danger { background: #F9DCD9; border-color: #E5A9A2; color: #B22A1E; }
+  .btn-soft-amber { background: #F7E8CC; border-color: #DFC08A; color: #945F11; }
+  .btn-soft-manual { background: #EFEBF7; border-color: #C9BFE3; color: #5B4B8A; }
+  .btn-soft-blue { background: #E9F2F7; border-color: #BBD4E3; color: #2C5E7A; }
+  .btn-soft-green { background: #E7EFE8; border-color: #C2D5C5; color: #2F5D3D; }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .status-badge.ok { background: #E7EFE8; color: #2F5D3D; }
+  .status-badge.warn { background: #F7E8CC; color: #9A5F0F; }
+  .status-badge.crit { background: #F9DCD9; color: #B22A1E; }
+  .status-badge.manual { background: #EFEBF7; color: #5B4B8A; }
+
+  .sub-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .seg-group {
+    display: inline-flex; background: #EAE6DC; padding: 4px; border-radius: 11px; gap: 4px;
+  }
+  .seg-btn {
+    min-height: 44px; padding: 0 15px; border-radius: 8px; border: none;
+    background: transparent; color: #6B665C; font-size: 13.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+  }
+  .seg-btn.active { background: #FCFBF8; color: #2A2925; box-shadow: 0 1px 3px rgba(42, 41, 37, 0.08); }
+  .pill-btn {
+    min-height: 44px; padding: 0 14px; border-radius: 999px;
+    background: #FCFBF8; border: 1px solid #DDD7CA; color: #5C584F;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .pill-btn.active { background: #2D523A; border-color: #2D523A; color: #FFFFFF; }
+
+  /* ================= VIEW 1: SINOPTICO BOTANICO + RANGOS DIETER RAMS ================= */
+  .syn-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    width: 100%; flex: 1; min-height: 0;
+  }
+  .syn-bay {
+    display: flex; flex-direction: column; cursor: pointer;
+    background: #FCFBF8;
+    border: 1px solid #DDD7CA;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .syn-bay:hover { transform: translateY(-2px); border-color: #8CA692; }
+  .syn-bay.is-crit { border: 1.5px solid #C94A3E; background: #FDF7F6; }
+  .syn-bay.is-warn { border: 1.5px solid #C88A2E; background: #FDFBF5; }
+
+  .syn-roof-wrap {
+    height: 62px; flex-shrink: 0; position: relative;
+    background: #F4F1EA; border-bottom: 1px solid #E5E0D5;
+  }
+  .syn-bay.is-crit .syn-roof-wrap { background: #F9EAE8; border-bottom-color: #ECD0CD; }
+  .syn-bay.is-warn .syn-roof-wrap { background: #F9F2E3; border-bottom-color: #EADAC0; }
+
+  .syn-body {
+    flex: 1; padding: 9px 15px 8px 15px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 6px;
+  }
+  .syn-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .syn-title { font-family: Georgia, "Iowan Old Style", serif; font-size: 17px; font-weight: 600; color: #2A2925; }
+  .syn-crop { font-size: 12.5px; color: #787368; margin-top: 1px; }
+
+  /* Dieter Rams graduated precision ruler */
+  .rams-block { display: flex; flex-direction: column; gap: 3px; }
+  .rams-row-top { display: flex; align-items: baseline; justify-content: space-between; }
+  .rams-lbl { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #787368; }
+  .rams-val { font-size: 28px; font-weight: 700; line-height: 1; letter-spacing: -0.02em; color: #2A2925; }
+  .syn-bay .rams-val { font-size: 42px; font-weight: 800; line-height: 0.94; letter-spacing: -0.03em; }
+  .rams-val.crit { color: #B22A1E; }
+  .rams-val.warn { color: #9A5F0F; }
+  .rams-val.muted { color: #787368; }
+  .rams-ruler {
+    position: relative; height: 9px; background: #E9E5DC; border-radius: 2px;
+  }
+  .rams-ruler.nodata {
+    background: repeating-linear-gradient(90deg, #E5E0D5 0 6px, #F4F1EA 6px 12px);
+  }
+  .rams-danger-zone {
+    position: absolute; top: 0; bottom: 0; left: 0; background: #F2CAC6; border-radius: 2px 0 0 2px;
+  }
+  .rams-safe-zone {
+    position: absolute; top: 0; bottom: 0; background: #C2D9C6;
+  }
+  .rams-needle {
+    position: absolute; top: -3px; bottom: -3px; width: 3.5px; border-radius: 1px;
+    transform: translateX(-50%); background: #2D523A;
+  }
+  .rams-needle.warn { background: #B87214; }
+  .rams-needle.crit { background: #B83328; }
+  .rams-scale {
+    display: flex; justify-content: space-between; font-size: 11px; color: #8A8478; font-weight: 600;
+  }
+
+  .syn-soil-strip {
+    height: 38px; flex-shrink: 0;
+    padding: 0 15px;
+    display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid #E5E0D5;
+    background: #F4F1EA;
+    font-size: 12px; font-weight: 600; color: #5C584F;
+  }
+  .syn-soil-strip.watering { background: #E9F2F7; border-top-color: #CEE0EB; color: #2C5E7A; }
+  .syn-soil-strip.dry { background: #F8EFE0; border-top-color: #EAD6B5; color: #8A560F; }
+  .syn-soil-strip.frost { background: #F9E5E3; border-top-color: #E8C2BE; color: #A6271C; }
+  .sup-alarm-banner {
+    flex-shrink: 0; min-height: 42px; padding: 6px 14px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border: 1.5px solid #D97E75; background: #F9E5E3; color: #962218;
+    font-size: 13px; font-weight: 700;
+  }
+  .sup-alarm-banner.warn {
+    border-color: #DFC08A; background: #FAF0DC; color: #8A560F;
+  }
+  .step-val-btn {
+    cursor: pointer; border-radius: 8px; padding: 4px 6px;
+    text-decoration: underline dotted #B8B0A0; text-underline-offset: 4px;
+    transition: background 0.12s ease;
+  }
+  .step-val-btn:hover { background: rgba(45, 82, 58, 0.08); }
+  .inline-num-input {
+    width: 84px; height: 36px; border: 2px solid #2D523A; border-radius: 8px;
+    background: #FFFFFF; color: #2A2925; font-size: 17px; font-weight: 800;
+    text-align: center; outline: none; font-family: inherit;
+  }
+
+  /* ================= VIEW 2: DETALLE NIVEL 2 ================= */
+  .sensors-grid-2x2 {
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px;
+    flex: 1; min-height: 0;
+  }
+  .sensor-card {
+    padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
+  }
+  .sensor-card.tint-temp { background: linear-gradient(180deg, #FCFBF8 0%, #FAF2EB 100%); }
+  .sensor-card.tint-soil { background: linear-gradient(180deg, #FCFBF8 0%, #EDF5F9 100%); }
+  .sensor-card.tint-hum { background: linear-gradient(180deg, #FCFBF8 0%, #EFF5F7 100%); }
+  .sensor-card.tint-rad { background: linear-gradient(180deg, #FCFBF8 0%, #FAF4E6 100%); }
+
+  .act-grid-3x2 {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    flex: 1; min-height: 0; align-content: start;
+  }
+  .act-tile {
+    padding: 18px; min-height: 156px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    cursor: pointer; transition: all 0.15s ease;
+  }
+  .act-tile:hover { transform: translateY(-2px); border-color: #8CA692; }
+  .act-tile.is-on { border-color: #9BBFA3; background: #F7FAF7; }
+  .act-tile.is-manual { border-color: #9E8CC9; background: #F7F5FC; }
+
+  /* ================= VIEW 3: ALARMAS ================= */
+  .alarm-split { display: grid; grid-template-columns: 56% 1fr; gap: 14px; flex: 1; min-height: 0; }
+  .alarm-list { display: flex; flex-direction: column; gap: 9px; overflow-y: auto; }
+  .alarm-row {
+    background: #FCFBF8; border: 1px solid #DDD7CA; border-left: 5px solid #9A9488;
+    border-radius: 13px; padding: 12px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    cursor: pointer;
+  }
+  .alarm-row.selected { outline: 2px solid #2D523A; outline-offset: -1px; }
+  .alarm-row.crit { border-left-color: #B83328; background: #FDF7F6; }
+  .alarm-row.warn { border-left-color: #C88A2E; background: #FDFBF5; }
+  .alarm-row.info { opacity: 0.72; }
+  .alarm-detail { padding: 16px; display: flex; flex-direction: column; gap: 9px; overflow-y: auto; }
+  .info-strip { background: #F4F1EA; border: 1px solid transparent; border-radius: 10px; padding: 9px 12px; }
+  .info-strip-lbl { font-size: 11.5px; font-weight: 700; color: #787368; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; }
+
+  /* ================= VIEW 4: EMERGENCIA ================= */
+  .emerg-banner {
+    background: #F7E8CC; border: 1px solid #C88A2E; color: #6E4307;
+    border-radius: 11px; padding: 10px 14px; font-size: 13px; font-weight: 600; flex: 1;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .emerg-grid { display: grid; grid-template-columns: 44% 1fr; gap: 14px; flex: 1; min-height: 0; }
+
+  /* ================= VIEW 5: PROGRAMACION ================= */
+  .prog-single-card {
+    padding: 18px 20px; flex: 1; min-height: 0;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+  .stepper-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .stepper-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .stepper-field { display: flex; flex-direction: column; gap: 5px; }
+  .stepper-label { font-size: 13px; font-weight: 700; color: #3E3C36; display: flex; justify-content: space-between; }
+  .stepper-range { font-size: 12px; color: #787368; font-weight: 500; }
+  .stepper-ctrl {
+    display: flex; align-items: center; height: 50px;
+    background: #F5F2EB; border: 1px solid #D5CFC2; border-radius: 11px; overflow: hidden;
+  }
+  .step-btn {
+    width: 50px; height: 50px; border: none; background: #FCFBF8; color: #2A2925;
+    font-size: 20px; font-weight: 700; cursor: pointer;
+  }
+  .step-btn:first-child { border-right: 1px solid #E2DDD2; }
+  .step-btn:last-child { border-left: 1px solid #E2DDD2; }
+  .step-btn:hover { background: #ECEFE6; color: #2D523A; }
+  .step-val { flex: 1; text-align: center; font-size: 17px; font-weight: 800; color: #2A2925; }
+
+  .season-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .season-pill {
+    min-height: 48px; border-radius: 10px; border: 1px solid #D5CFC2; background: #F5F2EB;
+    font-size: 13px; font-weight: 600; color: #4A4842; cursor: pointer;
+  }
+  .season-pill.active {
+    background: rgba(45, 82, 58, 0.14);
+    border-color: #2D523A;
+    color: #22402C;
+    font-weight: 700;
+  }
+
+  .prog-action-bar {
+    background: #FCFBF8; border: 1px solid #DDD7CA; border-radius: 13px;
+    padding: 9px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+
+  /* ================= VIEW 6: HISTORICOS ================= */
+  .hist-select {
+    min-height: 44px; padding: 0 12px; border-radius: 10px;
+    border: 1px solid #D5CFC2; background: #FCFBF8; color: #2A2925;
+    font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .var-chip-row {
+    display: flex; justify-content: center; align-items: center; gap: 12px;
+  }
+  .var-chip {
+    min-height: 36px; padding: 4px 10px; border-radius: 8px;
+    border: none; background: transparent; color: #787368;
+    font-size: 12.5px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background 0.12s ease, color 0.12s ease;
+  }
+  .var-chip:hover { background: #F4F1EA; color: #2A2925; }
+  .var-chip.on { background: transparent; color: #2D523A; font-weight: 700; }
+  .hist-grid { display: grid; grid-template-columns: 61% 1fr; gap: 14px; flex: 1; min-height: 0; }
+  .hist-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .hist-table th { text-align: left; padding: 9px 10px; background: #F4F1EA; color: #6B665C; font-weight: 700; border-bottom: 1px solid #DDD7CA; }
+  .hist-table td { padding: 10px; border-bottom: 1px solid #EFECE4; }
+  .hist-table tr.clickable { cursor: pointer; }
+  .hist-table tr.clickable:hover { background: #F5F2EB; }
+  .hist-table tr.selected { background: #ECEFE6; font-weight: 700; }
+
+  /* ================= MODALS & TOAST ================= */
+  .modal-backdrop {
+    position: absolute; inset: 0; z-index: 40;
+    background: rgba(28, 27, 25, 0.45); backdrop-filter: blur(2px);
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: #FCFBF8; border-radius: 16px; border: 1px solid #D5CFC2;
+    box-shadow: 0 24px 48px rgba(15, 14, 12, 0.28);
+    width: 100%; max-width: 470px; padding: 22px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .modal-card.crit { border: 2px solid #B83328; max-width: 550px; }
+  .modal-card.warn { border: 2px solid #C88A2E; max-width: 480px; }
+
+  .pin-display {
+    height: 52px; border-radius: 11px; background: #F5F2EB; border: 1px solid #D5CFC2;
+    padding: 0 16px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .pin-dots { display: flex; gap: 10px; }
+  .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #9A9488; }
+  .pin-dot.filled { background: #2D523A; border-color: #2D523A; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .key-btn {
+    height: 48px; border-radius: 10px; border: 1px solid #D5CFC2; background: #F5F2EB;
+    font-size: 16px; font-weight: 700; color: #2A2925; cursor: pointer;
+  }
+  .key-btn:hover { background: #E9E4D8; }
+  .key-btn.util { background: #ECE8DE; font-size: 12.5px; color: #5C584F; }
+
+  .hmi-toast {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: #2A2925; color: #FAF8F4; padding: 10px 18px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; z-index: 45;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+  }
+  .hmi-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+  <!-- BARRA EXTERNA DEL PROTOTIPO -->
+  <header class="studio-bar">
+    <div class="studio-brand">
+      <span class="studio-tag">IHM · Entrega 4</span>
+      <span>Sinóptico Botánico + Rangos de Precisión Dieter Rams</span>
+    </div>
+    <div class="studio-controls">
+      <div class="studio-group" role="group" aria-label="Resolución">
+        <button class="studio-btn active" id="resPanelBtn" onclick="setResolution('panel')">Panel Caseta (1024 × 600)</button>
+        <button class="studio-btn" id="resDesktopBtn" onclick="setResolution('desktop')">Oficina (1920 × 1080)</button>
+      </div>
+      <div class="studio-group" role="group" aria-label="Escenario">
+        <button class="studio-btn active" id="scenAlertBtn" onclick="setScenario('incidents')">Con incidencias</button>
+        <button class="studio-btn" id="scenOkBtn" onclick="setScenario('normal')">Todo Normal</button>
+        <button class="studio-btn" id="scenNoDataBtn" onclick="setScenario('nodata')">Sensor sin datos</button>
+      </div>
+      <button class="studio-btn-alert" onclick="triggerCriticalModal()">Simular Helada</button>
+    </div>
+  </header>
+
+  <main class="studio-stage">
+    <div class="hmi-scaler" id="hmiScaler">
+      <div class="hmi-frame" id="hmiFrame">
+
+      <!-- BARRA LATERAL IZQUIERDA FINA (88px) -->
+      <aside class="rail" aria-label="Navegación principal">
+        <button class="rail-role-btn" id="railRoleBtn" onclick="handleRoleClick()" title="Cambiar entre Operario y Supervisor">
+          <span class="rail-role-kicker">ROL</span>
+          <span id="railRoleIcon"></span>
+          <span id="railRoleText">Operario</span>
+        </button>
+
+        <nav class="rail-nav">
+          <button class="rail-btn active" data-tab="supervision" onclick="navigateTo('supervision')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="7" height="16" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="4" width="7" height="16" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+            <span>Supervisión</span>
+          </button>
+
+          <button class="rail-btn" data-tab="alarmas" onclick="navigateTo('alarmas')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3L2.5 19.5h19L12 3z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Alarmas</span>
+            <span class="rail-badge crit" id="railAlarmBadge">3</span>
+          </button>
+
+          <button class="rail-btn" data-tab="programacion" onclick="navigateTo('programacion')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <span>Ajustes</span>
+            <span class="rail-lock" id="railLock">
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2"/></svg>
+            </span>
+          </button>
+
+          <button class="rail-btn" data-tab="historicos" onclick="navigateTo('historicos')">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M7 15l4-4 3 3 5-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>Históricos</span>
+          </button>
+        </nav>
+
+        <button class="rail-help-btn" onclick="openHelpModal()" title="Guía rápida de uso y colores">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.6-2.3 2-2.3 3.4M12 17h.01" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          <span>Ayuda</span>
+        </button>
+      </aside>
+
+      <!-- CUERPO PRINCIPAL -->
+      <div class="hmi-body">
+        <header class="topbar">
+          <div class="breadcrumb" id="topBreadcrumb">Finca · Supervisión general</div>
+          <div class="topbar-pills">
+            <div class="ext-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <span>Ext. 9 °C · 70 % HR</span>
+            </div>
+            <button class="alert-pill crit" id="globalAlertBtn" onclick="navigateTo('alarmas')">
+              <span id="globalAlertIcon"></span>
+              <span id="globalAlertText">1 Crítica · 2 Avisos</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="hmi-main">
+          <!-- 1. SUPERVISION NIVEL 1 -->
+          <section class="view-panel active" id="view-supervision">
+            <div id="supAlarmBanner" style="display:none;"></div>
+            <div class="syn-grid" id="supGrid"></div>
+          </section>
+
+          <!-- 2. DETALLE INVERNADERO NIVEL 2 -->
+          <section class="view-panel" id="view-detail">
+            <div class="sub-bar">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <button class="btn btn-secondary" onclick="navigateTo('supervision')">← Volver</button>
+                <div style="display:flex; gap:6px;" id="detailGhTabs"></div>
+              </div>
+              <div class="seg-group">
+                <button class="seg-btn active" id="detTabSensores" onclick="setDetailTab('sensores')">Sensores</button>
+                <button class="seg-btn" id="detTabActuadores" onclick="setDetailTab('actuadores')">Actuadores</button>
+              </div>
+            </div>
+            <div id="detailContent" style="flex:1; min-height:0; display:flex; flex-direction:column;"></div>
+          </section>
+
+          <!-- 3. ALARMAS E INCIDENCIAS -->
+          <section class="view-panel" id="view-alarmas">
+            <div class="sub-bar">
+              <div style="display:flex; gap:8px;" id="alarmFilterPills"></div>
+            </div>
+            <div class="alarm-split">
+              <div class="alarm-list" id="alarmList"></div>
+              <div class="card alarm-detail" id="alarmDetailPanel"></div>
+            </div>
+          </section>
+
+          <!-- 4. CONTROL EMERGENCIA CALEFACCION -->
+          <section class="view-panel" id="view-emergencia">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <button class="btn btn-secondary" onclick="navigateTo('alarmas')">← Volver</button>
+              <div class="emerg-banner" id="emergBanner"></div>
+            </div>
+            <div class="emerg-grid">
+              <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:12px;" id="emergLeftPanel"></div>
+              <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:12px;" id="emergRightPanel"></div>
+            </div>
+          </section>
+
+          <!-- 5. PROGRAMACION -->
+          <section class="view-panel" id="view-programacion">
+            <div class="sub-bar">
+              <div style="display:flex; gap:6px;" id="progGhTabs"></div>
+              <div class="seg-group">
+                <button class="seg-btn active" id="progTabRiego" onclick="setProgTab('riego')">Riego</button>
+                <button class="seg-btn" id="progTabClima" onclick="setProgTab('clima')">Clima y sombreo</button>
+              </div>
+            </div>
+
+            <div class="card prog-single-card" id="progRiegoCard">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span id="progCropIcon" style="display:inline-flex; align-items:center; flex-shrink:0;"></span>
+                  <span class="status-badge" id="progSoilStatus"></span>
+                </div>
+                <button class="btn btn-soft-blue" style="min-height:44px;" onclick="confirmExtraIrrigation()">Riego manual extraordinario</button>
+              </div>
+
+              <div class="stepper-row-3">
+                <div class="stepper-field">
+                  <div class="stepper-label"><span>Humedad mínima</span><span class="stepper-range">20–80 %</span></div>
+                  <div class="stepper-ctrl">
+                    <button class="step-btn" onclick="stepProg('humMin', -2, 20, 80)">−</button>
+                    <span class="step-val step-val-btn" id="valHumMin" title="Tocar para introducir con teclado" onclick="openKeypadModal('humMin', 'Humedad mínima', '%', 20, 80)">35 %</span>
+                    <button class="step-btn" onclick="stepProg('humMin', 2, 20, 80)">+</button>
+                  </div>
+                </div>
+                <div class="stepper-field">
+                  <div class="stepper-label"><span>Cantidad de agua</span><span class="stepper-range">1–20 mm</span></div>
+                  <div class="stepper-ctrl">
+                    <button class="step-btn" onclick="stepProg('aguaMm', -1, 1, 20)">−</button>
+                    <span class="step-val step-val-btn" id="valAguaMm" title="Tocar para introducir con teclado" onclick="openKeypadModal('aguaMm', 'Cantidad de agua', 'mm', 1, 20)">4 mm</span>
+                    <button class="step-btn" onclick="stepProg('aguaMm', 1, 1, 20)">+</button>
+                  </div>
+                </div>
+                <div class="stepper-field">
+                  <div class="stepper-label"><span>Temp. mínima riego</span><span class="stepper-range">5–30 °C</span></div>
+                  <div class="stepper-ctrl">
+                    <button class="step-btn" onclick="stepProg('tempMinRiego', -1, 5, 30)">−</button>
+                    <span class="step-val step-val-btn" id="valTempMinRiego" title="Tocar para introducir con teclado" onclick="openKeypadModal('tempMinRiego', 'Temperatura mínima riego', '°C', 5, 30)">15 °C</span>
+                    <button class="step-btn" onclick="stepProg('tempMinRiego', 1, 5, 30)">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:16px; align-items:end;">
+                <div>
+                  <div class="stepper-label" style="margin-bottom:6px;"><span>Temporada (revisión cada 2–4 semanas)</span></div>
+                  <div class="season-row" id="seasonPills"></div>
+                </div>
+                <div class="stepper-field">
+                  <div class="stepper-label"><span>Horario laboral</span></div>
+                  <select class="hist-select" id="progHorario" onchange="markProgDirty()" style="height:48px; width:100%;">
+                    <option value="08:00 – 14:00">08:00 – 14:00</option>
+                    <option value="09:00 – 14:00" selected>09:00 – 14:00</option>
+                    <option value="08:00 – 18:00">08:00 – 18:00</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="card prog-single-card" id="progClimaCard" style="display:none;">
+              <div style="display:flex; align-items:center; gap:10px;">
+                <span id="progClimaCropIcon" style="display:inline-flex; align-items:center; flex-shrink:0;"></span>
+                <span class="status-badge" id="progTempStatus"></span>
+              </div>
+              <div class="stepper-row-2">
+                <div class="stepper-field">
+                  <div class="stepper-label"><span>Temperatura objetivo</span><span class="stepper-range">Válido: 5–40 °C</span></div>
+                  <div class="stepper-ctrl" style="height:56px;">
+                    <button class="step-btn" style="height:56px; width:56px;" onclick="stepProg('tempObj', -1, 5, 40)">−</button>
+                    <span class="step-val step-val-btn" style="font-size:20px;" id="valTempObj" title="Tocar para introducir con teclado" onclick="openKeypadModal('tempObj', 'Temperatura objetivo', '°C', 5, 40)">22 °C</span>
+                    <button class="step-btn" style="height:56px; width:56px;" onclick="stepProg('tempObj', 1, 5, 40)">+</button>
+                  </div>
+                  <div style="display:flex; gap:8px; margin-top:6px;">
+                    <button class="pill-btn" style="min-height:38px; font-size:12px;" onclick="setTargetTempQuick(12)">Probar cambio brusco (→ 12 °C)</button>
+                    <button class="pill-btn" style="min-height:38px; font-size:12px;" onclick="setTargetTempQuick(22)">Restaurar 22 °C</button>
+                  </div>
+                </div>
+
+                <div class="stepper-field">
+                  <div class="stepper-label"><span>Umbral de radiación (mallas de sombreo)</span><span class="stepper-range">Válido: 200–1000 W/m²</span></div>
+                  <div class="stepper-ctrl" style="height:56px;">
+                    <button class="step-btn" style="height:56px; width:56px;" onclick="stepProg('luzMax', -50, 200, 1000)">−</button>
+                    <span class="step-val step-val-btn" style="font-size:20px;" id="valLuzMax" title="Tocar para introducir con teclado" onclick="openKeypadModal('luzMax', 'Umbral de radiación', 'W/m²', 200, 1000)">600 W/m²</span>
+                    <button class="step-btn" style="height:56px; width:56px;" onclick="stepProg('luzMax', 50, 200, 1000)">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="info-strip" style="background:#E7EFE8; color:#2F5D3D;">
+                <b>Protección automática activa:</b> cualquier variación de temperatura ≥ 10 °C pedirá confirmación previa antes de aplicarse.
+              </div>
+            </div>
+
+            <div class="prog-action-bar">
+              <span id="progDirtyLabel" style="font-size:13px; font-weight:700;">Todo guardado</span>
+              <div style="display:flex; gap:10px;">
+                <button class="btn btn-secondary" onclick="cancelProgChanges()">Cancelar</button>
+                <button class="btn btn-primary" id="progSaveBtn" disabled onclick="saveProgChanges()">Guardar cambios</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- 6. HISTORICOS Y TENDENCIAS -->
+          <section class="view-panel" id="view-historicos">
+            <div class="sub-bar">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span style="background:#ECEFE6; color:#2D523A; padding:6px 12px; border-radius:999px; font-size:12px; font-weight:700;">HISTÓRICO</span>
+                <select class="hist-select" id="histCampASelect" style="min-height:40px; min-width:112px; padding:0 11px; font-size:13.5px; font-weight:700;" onchange="state.selectedHistRow=0; renderHistoricos();">
+                  <option value="25-26" selected>2025/26</option>
+                  <option value="24-25">2024/25</option>
+                  <option value="23-24">2023/24</option>
+                  <option value="22-23">2022/23</option>
+                  <option value="21-22">2021/22</option>
+                  <option value="20-21">2020/21</option>
+                  <option value="19-20">2019/20</option>
+                  <option value="18-19">2018/19</option>
+                  <option value="17-18">2017/18</option>
+                  <option value="16-17">2016/17</option>
+                  <option value="15-16">2015/16</option>
+                </select>
+                <span style="font-size:13px; font-weight:700; color:#787368;">vs</span>
+                <select class="hist-select" id="histCampBSelect" style="min-height:40px; min-width:112px; padding:0 11px; font-size:13.5px; font-weight:700;" onchange="state.selectedHistRow=0; renderHistoricos();">
+                  <option value="25-26">2025/26</option>
+                  <option value="24-25" selected>2024/25</option>
+                  <option value="23-24">2023/24</option>
+                  <option value="22-23">2022/23</option>
+                  <option value="21-22">2021/22</option>
+                  <option value="20-21">2020/21</option>
+                  <option value="19-20">2019/20</option>
+                  <option value="18-19">2018/19</option>
+                  <option value="17-18">2017/18</option>
+                  <option value="16-17">2016/17</option>
+                  <option value="15-16">2015/16</option>
+                </select>
+                <select class="hist-select" id="histGhSelect" style="min-height:40px; min-width:192px; padding:0 11px; font-size:13.5px; font-weight:700;" onchange="renderHistoricos()">
+                  <option value="2">Invernadero 2 · Lechuga</option>
+                  <option value="1">Invernadero 1 · Tomate</option>
+                  <option value="3">Invernadero 3 · Pimiento</option>
+                </select>
+              </div>
+            </div>
+            <div class="hist-grid">
+              <div class="card" style="padding:16px 18px; display:flex; flex-direction:column; gap:8px; min-height:0;" id="histChartPanel"></div>
+              <div class="card" style="padding:18px; display:flex; flex-direction:column; gap:12px; min-height:0;" id="histTablePanel"></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TOAST -->
+      <div class="hmi-toast" id="hmiToast"></div>
+
+      <!-- MODAL 1: ALARMA CRITICA -->
+      <div class="modal-backdrop" id="modalCritical">
+        <div class="modal-card crit">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <div style="width:48px; height:48px; border-radius:12px; background:#B83328; color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:800;">!</div>
+            <div>
+              <div style="font-size:18px; font-weight:800; color:#B22A1E;">ALARMA CRÍTICA · HELADA</div>
+              <div style="font-size:13px; color:#6B665C; font-weight:600;">Invernadero 2 (Lechuga) · 04:12 · Aviso sonoro persistente</div>
+            </div>
+          </div>
+          <div class="info-strip"><div class="info-strip-lbl">Causa</div><div>Temperatura interior (<b>1,8 °C</b>) bajo el mínimo seguro (5,0 °C).</div></div>
+          <div class="info-strip"><div class="info-strip-lbl">Riesgo</div><div>Pérdida de cosecha por helada.</div></div>
+          <div class="info-strip" style="background:#F9E5E3;"><div class="info-strip-lbl" style="color:#B22A1E;">Acción recomendada</div><div>Reconocer la alarma y activar la calefacción de emergencia.</div></div>
+          <div style="display:grid; grid-template-columns:1fr 1.2fr; gap:10px;">
+            <button class="btn btn-secondary" id="modalAckBtn" onclick="ackCriticalFromModal()">Reconocer alarma</button>
+            <button class="btn btn-danger" id="modalGoHeatBtn" disabled onclick="goToEmergencyFromModal()">Ir a calefacción (tras reconocer)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL 2: PIN SUPERVISOR -->
+      <div class="modal-backdrop" id="modalPin">
+        <div class="modal-card" style="max-width:420px;">
+          <div>
+            <div style="font-size:18px; font-weight:800; color:#2A2925;">Acceso de supervisor</div>
+            <div style="font-size:13px; color:#787368;">Requerido para modificar riegos y consignas climáticas.</div>
+          </div>
+          <div class="pin-display">
+            <span style="font-size:13px; font-weight:600; color:#5C584F;">PIN (4 dígitos)</span>
+            <div class="pin-dots" id="pinDots"></div>
+          </div>
+          <div id="pinError" style="display:none; font-size:13px; font-weight:600; color:#B22A1E;">PIN incorrecto (0000 simula error). Inténtalo de nuevo.</div>
+          <div class="keypad">
+            <button class="key-btn" onclick="pressPin('1')">1</button>
+            <button class="key-btn" onclick="pressPin('2')">2</button>
+            <button class="key-btn" onclick="pressPin('3')">3</button>
+            <button class="key-btn" onclick="pressPin('4')">4</button>
+            <button class="key-btn" onclick="pressPin('5')">5</button>
+            <button class="key-btn" onclick="pressPin('6')">6</button>
+            <button class="key-btn" onclick="pressPin('7')">7</button>
+            <button class="key-btn" onclick="pressPin('8')">8</button>
+            <button class="key-btn" onclick="pressPin('9')">9</button>
+            <button class="key-btn util" onclick="backspacePin()">Borrar 1</button>
+            <button class="key-btn" onclick="pressPin('0')">0</button>
+            <button class="key-btn util" onclick="clearPin()">Limpiar</button>
+          </div>
+          <div style="font-size:12px; color:#787368; text-align:center;">Demo: cualquier PIN de 4 dígitos accede; <b>0000</b> muestra error.</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <button class="btn btn-secondary" onclick="closeModal('modalPin')">Cancelar</button>
+            <button class="btn btn-primary" id="pinEnterBtn" disabled onclick="submitPin()">Entrar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL 3: CONTROL CONTEXTUAL DE ACTUADOR -->
+      <div class="modal-backdrop" id="modalActuator">
+        <div class="modal-card" style="max-width:440px;" id="modalActuatorBody"></div>
+      </div>
+
+      <!-- MODAL 4: CAMBIO BRUSCO -->
+      <div class="modal-backdrop" id="modalBrusco">
+        <div class="modal-card warn">
+          <div style="font-size:18px; font-weight:800; color:#2A2925;">Cambio brusco de temperatura</div>
+          <div style="font-size:13px; color:#787368;" id="bruscoSub"></div>
+          <div class="info-strip" style="background:#F7E8CC; text-align:center; padding:16px;">
+            <div style="font-size:13px; color:#8A560F; font-weight:600;">Variación ≥ 10 °C en pausa</div>
+            <div style="font-size:22px; font-weight:800; color:#2A2925; margin-top:4px;" id="bruscoDeltaText"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <button class="btn btn-secondary" onclick="closeModal('modalBrusco')">Reajustar</button>
+            <button class="btn btn-primary" onclick="confirmBruscoSave()">Confirmar cambio</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL 5: CONFIRMACION GENERICA -->
+      <div class="modal-backdrop" id="modalConfirm">
+        <div class="modal-card" style="max-width:440px;">
+          <div style="font-size:18px; font-weight:800; color:#2A2925;" id="confirmTitle"></div>
+          <div style="font-size:14px; color:#4A4842;" id="confirmBody"></div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <button class="btn btn-secondary" onclick="closeModal('modalConfirm')">Cancelar</button>
+            <button class="btn btn-primary" id="confirmOkBtn">Confirmar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL 6: TECLADO NUMERICO CONSIGNAS (TEMA 6 / H5 / H9) -->
+      <div class="modal-backdrop" id="modalKeypad">
+        <div class="modal-card" style="max-width:390px;">
+          <div>
+            <div style="font-family:Georgia, serif; font-size:19px; font-weight:600;" id="keypadTitle">Ajustar consigna</div>
+            <div style="font-size:12.5px; color:#787368; margin-top:2px;" id="keypadRangeHint">Válido: 5–40 °C</div>
+          </div>
+          <div class="pin-display">
+            <span style="font-size:13px; color:#787368; font-weight:600;" id="keypadUnit">°C</span>
+            <span style="font-size:24px; font-weight:800; color:#2A2925;" id="keypadValueText">22</span>
+          </div>
+          <div style="font-size:12.5px; font-weight:700; color:#B22A1E; display:none;" id="keypadError"></div>
+          <div class="keypad">
+            <button class="key-btn" onclick="pressKeypad('1')">1</button>
+            <button class="key-btn" onclick="pressKeypad('2')">2</button>
+            <button class="key-btn" onclick="pressKeypad('3')">3</button>
+            <button class="key-btn" onclick="pressKeypad('4')">4</button>
+            <button class="key-btn" onclick="pressKeypad('5')">5</button>
+            <button class="key-btn" onclick="pressKeypad('6')">6</button>
+            <button class="key-btn" onclick="pressKeypad('7')">7</button>
+            <button class="key-btn" onclick="pressKeypad('8')">8</button>
+            <button class="key-btn" onclick="pressKeypad('9')">9</button>
+            <button class="key-btn util" onclick="backspaceKeypad()">⌫</button>
+            <button class="key-btn" onclick="pressKeypad('0')">0</button>
+            <button class="key-btn util" onclick="clearKeypad()">Borrar</button>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+            <button class="btn btn-secondary" onclick="closeModal('modalKeypad')">Cancelar</button>
+            <button class="btn btn-primary" id="keypadApplyBtn" onclick="applyKeypadValue()">Aplicar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL 7: AYUDA CONTEXTUAL VISUAL (H10) -->
+      <div class="modal-backdrop" id="modalHelp">
+        <div class="modal-card" style="max-width:560px; gap:14px;">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div style="font-family:Georgia, serif; font-size:20px; font-weight:600;">Guía rápida</div>
+            <button class="btn btn-secondary" style="min-height:36px; padding:0 12px;" onclick="closeModal('modalHelp')">Cerrar</button>
+          </div>
+
+          <!-- 1. Colores en 1 vistazo -->
+          <div>
+            <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#787368; margin-bottom:7px;">Qué significa cada color</div>
+            <div style="display:grid; grid-template-columns:repeat(5, 1fr); gap:8px;">
+              <div style="background:#F9DCD9; border:1px solid #E5A9A2; border-radius:10px; padding:8px 6px; text-align:center;">
+                <div style="font-size:13px; font-weight:800; color:#B22A1E;">Rojo</div>
+                <div style="font-size:11px; color:#7D1D14; margin-top:2px;">Emergencia</div>
+              </div>
+              <div style="background:#F7E8CC; border:1px solid #DFC08A; border-radius:10px; padding:8px 6px; text-align:center;">
+                <div style="font-size:13px; font-weight:800; color:#9A5F0F;">Ámbar</div>
+                <div style="font-size:11px; color:#6E4307; margin-top:2px;">Aviso</div>
+              </div>
+              <div style="background:#E7EFE8; border:1px solid #C2D5C5; border-radius:10px; padding:8px 6px; text-align:center;">
+                <div style="font-size:13px; font-weight:800; color:#2F5D3D;">Verde</div>
+                <div style="font-size:11px; color:#22402C; margin-top:2px;">Normal</div>
+              </div>
+              <div style="background:#E9F2F7; border:1px solid #BBD4E3; border-radius:10px; padding:8px 6px; text-align:center;">
+                <div style="font-size:13px; font-weight:800; color:#2C5E7A;">Azul</div>
+                <div style="font-size:11px; color:#1E475E; margin-top:2px;">Riego</div>
+              </div>
+              <div style="background:#EFEBF7; border:1px solid #C9BFE3; border-radius:10px; padding:8px 6px; text-align:center;">
+                <div style="font-size:13px; font-weight:800; color:#5B4B8A;">Morado</div>
+                <div style="font-size:11px; color:#423469; margin-top:2px;">Manual</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Protocolo helada en 3 pasos -->
+          <div>
+            <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#787368; margin-bottom:7px;">Si salta una helada</div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+              <div style="background:#F4F1EA; border-radius:10px; padding:10px;">
+                <div style="font-size:12px; font-weight:800; color:#B22A1E;">1. Reconocer</div>
+                <div style="font-size:11.5px; color:#4A4842; margin-top:3px;">Toca <b>Atender alarma</b> y silencia el aviso.</div>
+              </div>
+              <div style="background:#F4F1EA; border-radius:10px; padding:10px;">
+                <div style="font-size:12px; font-weight:800; color:#2A2925;">2. Calentar</div>
+                <div style="font-size:11.5px; color:#4A4842; margin-top:3px;">Enciende calefacción (sin contraseña).</div>
+              </div>
+              <div style="background:#F4F1EA; border-radius:10px; padding:10px;">
+                <div style="font-size:12px; font-weight:800; color:#2F5D3D;">3. Cerrar (&gt; 5 °C)</div>
+                <div style="font-size:11.5px; color:#4A4842; margin-top:3px;">Devuelve a <b>Auto</b> y cierra emergencia.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Qué tocar -->
+          <div>
+            <div style="font-size:11.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:#787368; margin-bottom:7px;">Qué hace cada zona</div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+              <div style="border:1px solid #DDD7CA; border-radius:10px; padding:9px;">
+                <div style="font-size:12px; font-weight:700; color:#2A2925;">Tocar tarjeta</div>
+                <div style="font-size:11.5px; color:#6B665C; margin-top:2px;">Ver sensores o abrir ventana, malla o riego.</div>
+              </div>
+              <div style="border:1px solid #DDD7CA; border-radius:10px; padding:9px;">
+                <div style="font-size:12px; font-weight:700; color:#2A2925;">ROL (arriba izq.)</div>
+                <div style="font-size:11.5px; color:#6B665C; margin-top:2px;">Cambiar a Supervisor con PIN para Ajustes.</div>
+              </div>
+              <div style="border:1px solid #DDD7CA; border-radius:10px; padding:9px;">
+                <div style="font-size:12px; font-weight:700; color:#2A2925;">Ajustes</div>
+                <div style="font-size:11.5px; color:#6B665C; margin-top:2px;">Usa <b>− / +</b> o toca el número para escribir.</div>
+              </div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary" onclick="closeModal('modalHelp')">Entendido</button>
+        </div>
+      </div>
+
+      </div>
+    </div>
+  </main>
+
+<script>
+// ================= INLINE SVGs (100% VECTOR, ZERO UNICODE EMOJIS) =================
+function botanicalSvg(crop, size) {
+  const s = size || 56;
+  if (crop === 'Tomate') {
+    return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
+      <path d="M32 18C32 12 36 8 41 7" stroke="#3B5E42" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M32 20C27 14 20 14 16 18C22 18.5 27 20 32 21C37 20 42 18.5 48 18C44 14 37 14 32 20Z" fill="#B8D4B8" stroke="#3B5E42" stroke-width="1.6" stroke-linejoin="round"/>
+      <circle cx="32" cy="37" r="16.5" fill="#F2ACA0" stroke="#A63F35" stroke-width="1.7"/>
+      <path d="M24 29C22 32 22 36 24 39" stroke="#FAD9D3" stroke-width="2.2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  if (crop === 'Lechuga') {
+    return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
+      <path d="M16 41C13 31 18 20 32 18C46 20 51 31 48 41C45 48 39 51 32 51C25 51 19 48 16 41Z" fill="#C7DEC6" stroke="#3A6343" stroke-width="1.7"/>
+      <path d="M22 44C20 34 25 26 32 25C39 26 44 34 42 44" fill="#DCEBD9" stroke="#3A6343" stroke-width="1.4"/>
+      <path d="M27 47C27 39 29 33 32 32C35 33 37 39 37 47" stroke="#2D4F34" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M25 51H39" stroke="#3A6343" stroke-width="2" stroke-linecap="round"/>
+    </svg>`;
+  }
+  return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" fill="none">
+    <path d="M32 19C32 13 34 9 38 7" stroke="#3B5E42" stroke-width="2.2" stroke-linecap="round"/>
+    <path d="M23 20C17 20 14 26 15.5 36C17 45 21 51 27 51C29.5 51 31 50 32 49C33 50 34.5 51 37 51C43 51 47 45 48.5 36C50 26 47 20 41 20C37.5 20 34.5 21.5 32 21.5C29.5 21.5 26.5 20 23 20Z" fill="#F4C98E" stroke="#9C5E18" stroke-width="1.7"/>
+    <path d="M32 22V48" stroke="#C97D28" stroke-width="1.3" opacity="0.6"/>
+    <path d="M24 20.5C27 17.5 37 17.5 40 20.5" stroke="#3B5E42" stroke-width="1.7" stroke-linecap="round"/>
+  </svg>`;
+}
+
+function uiIcon(name, size) {
+  const s = size || 16;
+  const map = {
+    check: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    warn: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M12 4L3 20h18L12 4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
+    crit: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.5h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+    water: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M12 3.5C12 3.5 6.5 10 6.5 14a5.5 5.5 0 0 0 11 0c0-4-5.5-10.5-5.5-10.5z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>`,
+    valve: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M4 14h16M8 14v-3h8v3M12 11V7M8 7h8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    vent: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M4 17l8-9 8 9M14 10l5-3" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    shade: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M7 7v10M17 7v10" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 2"/></svg>`,
+    heat: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M12 3c2.5 3 4.5 5.5 4.5 8.5a4.5 4.5 0 1 1-9 0c0-2 1-3.5 2-5 .5 1.5 1.5 2 2.5 2C11.5 6.5 11.5 4.5 12 3z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>`,
+    frost: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>`,
+    sun: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4.5" stroke="currentColor" stroke-width="1.9"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    user: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c0-3.5 3.1-6 7-6s7 2.5 7 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    key: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="14" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M11 11l8-8M16 6l3 3M13.5 8.5l2.5 2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+    hand: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M8 13V6a1.5 1.5 0 0 1 3 0v5m0-4.5a1.5 1.5 0 0 1 3 0V11m0-3.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6 7s-5-2.5-5-6v-3a1.5 1.5 0 0 1 2-1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    auto: `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none"><path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    boxOn: `<svg width="${s}" height="${s}" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="2.5" width="15" height="15" rx="4" fill="#2D523A"/><path d="M6.5 10.5l2.5 2.5 4.5-5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    boxOff: `<svg width="${s}" height="${s}" viewBox="0 0 20 20" fill="none"><rect x="2.5" y="2.5" width="15" height="15" rx="4" stroke="#9A9488" stroke-width="1.8"/></svg>`
+  };
+  return map[name] || '';
+}
+
+// ================= APPLICATION STATE =================
+const state = {
+  scenario: 'incidents',
+  resolution: 'panel',
+  activeView: 'supervision',
+  detailTab: 'sensores',
+  progTab: 'riego',
+  selectedGhId: 2,
+  activeActuatorKey: null,
+  isSupervisor: false,
+  pinBuffer: '',
+  pendingRouteAfterPin: null,
+  selectedAlarmId: 1,
+  alarmFilter: 'Todas',
+  emergHeatingOn: false,
+  emergManual: true,
+  emergSending: false,
+  emergTemp: 1.8,
+  emergHistory: [3.4, 2.9, 2.4, 2.0, 1.8],
+  progGhId: 1,
+  progDirty: false,
+  progBaseTemp: 22,
+  progValues: {
+    humMin: 35, aguaMm: 4, tempMinRiego: 15, temporada: 'Invierno',
+    horario: '09:00 – 14:00', tempObj: 22, luzMax: 600
+  },
+  histVars: { temp: true, soil: false, events: true },
+  histRange: 'mensual',
+  histMonthIdx: 2,
+  histDay: 15,
+  histRightTab: 'campana',
+  selectedHistRow: 0,
+  actionLog: [],
+  greenhouses: [],
+  alarms: []
+};
+
+function nowTimeLabel() {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
+function logAction(ghLabel, title, detail, source) {
+  state.actionLog.unshift({
+    id: Date.now() + Math.random(),
+    time: nowTimeLabel(),
+    gh: ghLabel,
+    title,
+    detail,
+    source: source || 'Manual'
+  });
+}
+
+function getActuatorStateText(a) {
+  if (a.key === 'ventana') return a.level === 0 ? 'Cerrada (0%)' : a.level === 50 ? 'Media (50%)' : 'Abierta (100%)';
+  if (a.key === 'malla') return a.level === 0 ? 'Recogida (0%)' : a.level === 50 ? 'Parcial (50%)' : 'Desplegada (100%)';
+  return a.on ? a.labelOn : a.labelOff;
+}
+
+function buildScenarioData(mode) {
+  const isInc = mode === 'incidents';
+  const isNoData = mode === 'nodata';
+  state.greenhouses = [
+    {
+      id: 1, name: 'Invernadero 1', crop: 'Tomate', status: 'ok', statusLabel: 'Normal',
+      sensorLost: false,
+      temp: 23.0, tempMin: 15, tempMax: 28, spark: [19.5, 20.2, 21.0, 21.8, 22.5, 23.0],
+      soil: 62, soilMin: 40, soilMax: 75, airHum: 55, rad: 410, radPhase: 'Subida',
+      actuators: [
+        { key: 'bomba', icon: 'water', name: 'Bomba de riego', on: true, labelOn: 'Encendida', labelOff: 'Apagada', mode: 'Auto', sending: false },
+        { key: 'valvula', icon: 'valve', name: 'Válvula de riego', on: true, labelOn: 'Abierta', labelOff: 'Cerrada', mode: 'Auto', sending: false },
+        { key: 'ventana', icon: 'vent', name: 'Ventana cenital', on: false, level: 0, labelOn: 'Abierta', labelOff: 'Cerrada', mode: 'Auto', sending: false },
+        { key: 'malla', icon: 'shade', name: 'Malla sombreo', on: false, level: 0, labelOn: 'Desplegada', labelOff: 'Recogida', mode: 'Auto', sending: false },
+        { key: 'calef', icon: 'heat', name: 'Calefacción', on: false, labelOn: 'Encendida', labelOff: 'Apagada', mode: 'Auto', sending: false }
+      ]
+    },
+    {
+      id: 2, name: 'Invernadero 2', crop: 'Lechuga',
+      status: isInc ? 'crit' : 'ok', statusLabel: isInc ? 'Helada' : 'Normal',
+      sensorLost: false,
+      temp: isInc ? 1.8 : 19.5, tempMin: 12, tempMax: 24,
+      spark: isInc ? [6.2, 4.8, 3.6, 2.7, 2.1, 1.8] : [17.2, 17.8, 18.1, 18.6, 19.0, 19.5],
+      soil: 58, soilMin: 40, soilMax: 75, airHum: isInc ? 78 : 60, rad: 395, radPhase: 'Subida',
+      actuators: [
+        { key: 'bomba', icon: 'water', name: 'Bomba de riego', on: false, labelOn: 'Encendida', labelOff: 'Apagada', mode: 'Auto', sending: false },
+        { key: 'valvula', icon: 'valve', name: 'Válvula de riego', on: false, labelOn: 'Abierta', labelOff: 'Cerrada', mode: 'Auto', sending: false },
+        { key: 'ventana', icon: 'vent', name: 'Ventana cenital', on: false, level: 0, labelOn: 'Abierta', labelOff: 'Cerrada', mode: 'Auto', sending: false },
+        { key: 'malla', icon: 'shade', name: 'Malla sombreo', on: false, level: 0, labelOn: 'Desplegada', labelOff: 'Recogida', mode: 'Auto', sending: false },
+        { key: 'calef', icon: 'heat', name: 'Calefacción', on: false, labelOn: 'Encendida', labelOff: 'Apagada', mode: 'Auto', sending: false }
+      ]
+    },
+    {
+      id: 3, name: 'Invernadero 3', crop: 'Pimiento',
+      status: isNoData ? 'warn' : isInc ? 'warn' : 'ok',
+      statusLabel: isNoData ? 'Sin datos' : isInc ? 'Suelo seco' : 'Normal',
+      sensorLost: isNoData,
+      temp: isNoData ? null : 24.2, tempMin: 16, tempMax: 30,
+      spark: isNoData ? [] : [20.1, 21.0, 22.0, 22.8, 23.6, 24.2],
+      soil: isInc ? 31 : 65, soilMin: 40, soilMax: 75,
+      airHum: 52, rad: 420, radPhase: 'Pico',
+      actuators: [
+        { key: 'bomba', icon: 'water', name: 'Bomba de riego', on: !isInc, labelOn: 'Encendida', labelOff: 'Apagada', mode: 'Auto', sending: false },
+        { key: 'valvula', icon: 'valve', name: 'Válvula de riego', on: !isInc, labelOn: 'Abierta', labelOff: 'Cerrada', mode: 'Auto', sending: false },
+        { key: 'ventana', icon: 'vent', name: 'Ventana cenital', on: true, level: 100, labelOn: 'Abierta', labelOff: 'Cerrada', mode: 'Auto', sending: false },
+        { key: 'malla', icon: 'shade', name: 'Malla sombreo', on: false, level: 0, labelOn: 'Desplegada', labelOff: 'Recogida', mode: 'Auto', sending: false },
+        { key: 'calef', icon: 'heat', name: 'Calefacción', on: false, labelOn: 'Encendida', labelOff: 'Apagada', mode: 'Auto', sending: false }
+      ]
+    }
+  ];
+
+  const resolvedDefaults = [
+    {
+      id: 5, level: 'info', levelLabel: 'RESUELTA', title: 'Riego nocturno por bajada de humedad',
+      ghId: 1, crop: 'Tomate', time: '02:35', ack: true, active: false,
+      cause: 'Descenso puntual de humedad del suelo al 37 % antes del horario programado.',
+      risk: 'Posible deshidratación ligera si la radiación sube al amanecer.',
+      action: 'Lanzar ciclo breve de riego extraordinario y verificar sensor.',
+      resolution: 'Solucionado mediante riego manual extraordinario de 4 mm; humedad restablecida al 62 %.'
+    },
+    {
+      id: 4, level: 'info', levelLabel: 'RESUELTA', title: 'Ajuste menor de ventana aplicado',
+      ghId: 1, crop: 'Tomate', time: '01:50', ack: true, active: false,
+      cause: 'Exceso puntual de humedad ambiental nocturna (79 % HR).',
+      risk: 'Sin riesgo inmediato. Riesgo menor de condensación.',
+      action: 'Ventilación breve automática hasta estabilizar humedad.',
+      resolution: 'Solucionado con apertura de ventana cenital al 50 % durante 20 min hasta estabilizar en 55 % HR.'
+    }
+  ];
+
+  state.alarms = isInc ? [
+    {
+      id: 1, level: 'crit', levelLabel: 'CRÍTICA', title: 'Helada en Invernadero 2',
+      ghId: 2, crop: 'Lechuga', time: '04:12', ack: false, active: true,
+      cause: 'La temperatura interior (1,8 °C) ha caído por debajo del mínimo seguro (5,0 °C).',
+      risk: 'Pérdida de la cosecha de lechuga por congelación.',
+      action: 'Activar la calefacción en modo emergencia y comprobar cierre de ventanas.',
+      resolution: ''
+    },
+    {
+      id: 2, level: 'warn', levelLabel: 'AVISO PREVIO', title: 'Suelo seco en Invernadero 3',
+      ghId: 3, crop: 'Pimiento', time: '06:45', ack: false, active: true,
+      cause: 'La humedad del suelo ha bajado al 31 % (mínimo recomendado: 40 %).',
+      risk: 'Estrés hídrico antes del pico de radiación.',
+      action: 'Lanzar riego manual en el momento o ajustar programación.',
+      resolution: ''
+    },
+    {
+      id: 3, level: 'warn', levelLabel: 'AVISO PREVIO', title: 'Tendencia térmica baja en Inv. 1',
+      ghId: 1, crop: 'Tomate', time: '03:40', ack: false, active: true,
+      cause: 'Descenso nocturno sostenido detectado.',
+      risk: 'Posible enfriamiento si continúa bajando.',
+      action: 'Vigilar consigna mínima en Programación.',
+      resolution: ''
+    },
+    ...resolvedDefaults
+  ] : isNoData ? [
+    {
+      id: 6, level: 'warn', levelLabel: 'AVISO PREVIO', title: 'Sensor de temperatura sin datos en Inv. 3',
+      ghId: 3, crop: 'Pimiento', time: '08:15', ack: false, active: true,
+      cause: 'Pérdida de comunicación con la sonda térmica interior de Invernadero 3.',
+      risk: 'Regulación automática de clima retenida hasta restablecer lectura.',
+      action: 'Revisar cableado/sonda y no usar la última cifra congelada como válida.',
+      resolution: ''
+    },
+    ...resolvedDefaults
+  ] : resolvedDefaults;
+
+  state.actionLog = [
+    { id: 1, time: '02:35', gh: 'Inv. 1', title: 'Riego extraordinario (4 mm)', detail: 'Humedad suelo restablecida al 62 %', source: 'Manual' },
+    { id: 2, time: '01:50', gh: 'Inv. 1', title: 'Ventana cenital al 50 %', detail: 'Ventilación puntual por humedad nocturna', source: 'Auto' }
+  ];
+  state.selectedAlarmId = state.alarms[0].id;
+  state.emergTemp = isInc ? 1.8 : 19.5;
+  state.emergHeatingOn = false;
+  state.emergManual = true;
+  state.emergHistory = isInc ? [3.4, 2.9, 2.4, 2.0, 1.8] : [18.5, 18.8, 19.0, 19.3, 19.5];
+}
+
+// ================= NAVIGATION & TOP CHROME =================
+function updateDesktopScale() {
+  const scaler = document.getElementById('hmiScaler');
+  const frame = document.getElementById('hmiFrame');
+  if (!scaler || !frame) return;
+  if (state.resolution !== 'desktop') {
+    scaler.style.width = '1024px';
+    scaler.style.height = '600px';
+    frame.style.transform = 'none';
+    return;
+  }
+  const bar = document.querySelector('.studio-bar');
+  const barH = (bar && getComputedStyle(bar).display !== 'none') ? bar.offsetHeight : 0;
+  const padX = barH > 0 ? 36 : 0;
+  const padY = barH > 0 ? 28 : 0;
+  const s = Math.max(0.75, Math.min(1.85, (window.innerWidth - padX) / 1066, (window.innerHeight - barH - padY) / 600));
+  scaler.style.width = Math.round(1066 * s) + 'px';
+  scaler.style.height = Math.round(600 * s) + 'px';
+  frame.style.transform = `scale(${s})`;
+}
+
+window.addEventListener('resize', updateDesktopScale);
+
+function setResolution(mode) {
+  state.resolution = mode;
+  if (mode === 'desktop') closeModal('modalKeypad');
+  document.getElementById('hmiFrame').classList.toggle('desktop-mode', mode === 'desktop');
+  document.getElementById('resPanelBtn').classList.toggle('active', mode === 'panel');
+  document.getElementById('resDesktopBtn').classList.toggle('active', mode === 'desktop');
+  updateDesktopScale();
+}
+
+function setScenario(mode) {
+  state.scenario = mode;
+  document.getElementById('scenAlertBtn').classList.toggle('active', mode === 'incidents');
+  document.getElementById('scenOkBtn').classList.toggle('active', mode === 'normal');
+  document.getElementById('scenNoDataBtn').classList.toggle('active', mode === 'nodata');
+  buildScenarioData(mode);
+  renderAll();
+  showToast(mode === 'incidents' ? 'Escenario con incidencias cargado' : mode === 'nodata' ? 'Simulación: sensor sin datos en Inv. 3' : 'Escenario todo Normal cargado');
+}
+
+function getGh(id) { return state.greenhouses.find(g => g.id === id) || state.greenhouses[0]; }
+
+function navigateTo(view, ghId) {
+  if (state.activeView === 'programacion' && view !== 'programacion' && state.progDirty) {
+    openConfirm(
+      'Cambios sin guardar',
+      'Tienes modificaciones pendientes en Programación. ¿Descartar cambios y salir?',
+      () => { state.progDirty = false; syncProgInputs(); navigateTo(view, ghId); },
+      'Descartar y salir'
+    );
+    return;
+  }
+  if (view === 'programacion' && !state.isSupervisor) {
+    state.pendingRouteAfterPin = 'programacion';
+    openPinModal();
+    return;
+  }
+  if (ghId !== undefined) state.selectedGhId = ghId;
+  state.activeView = view;
+
+  document.querySelectorAll('.view-panel').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-' + view).classList.add('active');
+
+  const navMap = { supervision: 'supervision', detail: 'supervision', alarmas: 'alarmas', emergencia: 'alarmas', programacion: 'programacion', historicos: 'historicos' };
+  document.querySelectorAll('.rail-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === navMap[view]);
+  });
+
+  renderAll();
+}
+
+function renderTopChrome() {
+  const gh = getGh(state.selectedGhId);
+  const bc = document.getElementById('topBreadcrumb');
+  if (state.activeView === 'supervision') bc.innerHTML = 'Finca · Supervisión general';
+  else if (state.activeView === 'detail') bc.innerHTML = `<span class="breadcrumb-muted" onclick="navigateTo('supervision')">Supervisión</span> <span style="color:#9A9488;">›</span> <span>${gh.name} · ${gh.crop}</span>`;
+  else if (state.activeView === 'alarmas') bc.innerHTML = 'Alarmas e incidencias';
+  else if (state.activeView === 'emergencia') bc.innerHTML = `<span class="breadcrumb-muted" onclick="navigateTo('alarmas')">Alarmas</span> <span style="color:#9A9488;">›</span> <span>Calefacción de emergencia</span>`;
+  else if (state.activeView === 'programacion') bc.innerHTML = 'Programación de riego y clima';
+  else if (state.activeView === 'historicos') bc.innerHTML = 'Históricos y tendencias';
+
+  const roleBtn = document.getElementById('railRoleBtn');
+  roleBtn.classList.toggle('supervisor', state.isSupervisor);
+  document.getElementById('railRoleIcon').innerHTML = state.isSupervisor ? uiIcon('key', 17) : uiIcon('user', 17);
+  document.getElementById('railRoleText').textContent = state.isSupervisor ? 'Supervisor' : 'Operario';
+  document.getElementById('railLock').style.display = state.isSupervisor ? 'none' : 'flex';
+
+  const crits = state.alarms.filter(a => a.level === 'crit' && a.active).length;
+  const warns = state.alarms.filter(a => a.level === 'warn' && a.active).length;
+  const totalActive = crits + warns;
+
+  const pill = document.getElementById('globalAlertBtn');
+  const badge = document.getElementById('railAlarmBadge');
+  pill.className = 'alert-pill ' + (crits > 0 ? 'crit' : warns > 0 ? 'warn' : 'ok');
+  badge.className = 'rail-badge ' + (crits > 0 ? 'crit' : warns > 0 ? 'warn' : 'ok');
+  badge.textContent = totalActive;
+
+  if (crits > 0) {
+    document.getElementById('globalAlertIcon').innerHTML = uiIcon('crit', 14);
+    document.getElementById('globalAlertText').textContent = `${crits} Crítica · ${warns} Avisos`;
+  } else if (warns > 0) {
+    document.getElementById('globalAlertIcon').innerHTML = uiIcon('warn', 14);
+    document.getElementById('globalAlertText').textContent = `${warns} Avisos`;
+  } else {
+    document.getElementById('globalAlertIcon').innerHTML = uiIcon('check', 14);
+    document.getElementById('globalAlertText').textContent = 'Todo normal';
+  }
+}
+
+// ================= VIEW 1: SINOPTICO BOTANICO + DIETER RAMS RANGES =================
+function pct(val, min, max) {
+  return Math.max(3, Math.min(97, ((val - min) / (max - min)) * 100));
+}
+
+function renderSupervision() {
+  const activeAlarms = state.alarms.filter(a => a.active);
+  const banner = document.getElementById('supAlarmBanner');
+  if (activeAlarms.length > 0) {
+    const topA = activeAlarms.find(a => a.level === 'crit') || activeAlarms[0];
+    const extraCount = activeAlarms.length - 1;
+    const isCrit = topA.level === 'crit';
+    const actionTarget = (topA.id === 1 && isCrit) ? `ackAlarm(1); navigateTo('emergencia');` : `state.selectedAlarmId=${topA.id}; navigateTo('alarmas');`;
+    banner.style.display = 'flex';
+    banner.className = 'sup-alarm-banner ' + (isCrit ? 'crit' : 'warn');
+    banner.innerHTML = `
+      <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+        ${uiIcon(isCrit ? 'crit' : 'warn', 17)}
+        <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+          ${isCrit ? 'ALARMA CRÍTICA' : 'AVISO ACTIVO'} · ${topA.title} (${topA.time})${extraCount > 0 ? ` · +${extraCount} aviso${extraCount > 1 ? 's' : ''}` : ''}
+        </span>
+      </div>
+      <button class="btn ${isCrit ? 'btn-danger' : 'btn-secondary'}" style="min-height:32px; padding:0 12px; font-size:12px; flex-shrink:0;" onclick="${actionTarget}">Atender alarma ›</button>
+    `;
+  } else {
+    banner.style.display = 'none';
+    banner.innerHTML = '';
+  }
+
+  document.getElementById('supGrid').innerHTML = state.greenhouses.map(g => {
+    const strokeCol = g.status === 'crit' ? '#B83328' : g.status === 'warn' ? '#B47418' : '#7B8A77';
+    const ventAct = g.actuators.find(a => a.key === 'ventana');
+    const mallaAct = g.actuators.find(a => a.key === 'malla');
+    const ventLevel = ventAct.level ?? (ventAct.on ? 100 : 0);
+    const mallaLevel = mallaAct.level ?? (mallaAct.on ? 100 : 0);
+    const pumpOn = g.actuators.find(a => a.key === 'bomba').on;
+    const heatOn = g.actuators.find(a => a.key === 'calef').on;
+    const manualCount = g.actuators.filter(a => a.mode === 'Manual').length;
+
+    const mallaSvg = mallaLevel === 100
+      ? `<line x1="34" y1="53" x2="246" y2="53" stroke="#8C7355" stroke-width="3.2" stroke-dasharray="6 3"/>`
+      : mallaLevel === 50
+      ? `<line x1="34" y1="53" x2="140" y2="53" stroke="#8C7355" stroke-width="3" stroke-dasharray="6 3"/>`
+      : '';
+
+    const mallaText = mallaLevel > 0 ? ` · Malla ${mallaLevel}%` : '';
+    const roofSvg = ventLevel > 0
+      ? `<svg width="100%" height="62" viewBox="0 0 280 62" preserveAspectRatio="xMidYMid meet">
+           <path d="M18 55 L140 12 L195 32" stroke="${strokeCol}" stroke-width="2" fill="none" stroke-linecap="round"/>
+           <path d="${ventLevel === 50 ? 'M198 30 L252 23' : 'M198 28 L256 14'}" stroke="#2D523A" stroke-width="2.6" stroke-linecap="round"/>
+           <path d="M204 36 L262 55" stroke="${strokeCol}" stroke-width="2" stroke-linecap="round"/>
+           <path d="M214 21 Q228 9 242 16" stroke="#6E99AC" stroke-width="1.5" fill="none" stroke-dasharray="3 3"/>
+           ${mallaSvg}
+           <text x="140" y="51" text-anchor="middle" font-size="11" fill="#2D523A" font-weight="600">Ventana ${ventLevel}% abierta${mallaText}</text>
+         </svg>`
+      : `<svg width="100%" height="62" viewBox="0 0 280 62" preserveAspectRatio="xMidYMid meet">
+           <path d="M18 55 L140 12 L262 55" stroke="${strokeCol}" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+           <line x1="140" y1="12" x2="140" y2="55" stroke="${strokeCol}" stroke-width="1" stroke-dasharray="3 4" opacity="0.45"/>
+           ${mallaSvg}
+           <text x="140" y="51" text-anchor="middle" font-size="11" fill="#8A8478" font-weight="600">${mallaLevel > 0 ? 'Techo cerrado' + mallaText : (g.status === 'crit' ? 'Techo cerrado · Alerta térmica' : 'Techo cerrado')}</text>
+         </svg>`;
+
+    const noTemp = g.sensorLost || g.temp === null;
+    const tPos = noTemp ? 0 : pct(g.temp, 0, 36);
+    const tSafeL = pct(g.tempMin, 0, 36);
+    const tSafeW = pct(g.tempMax, 0, 36) - tSafeL;
+    const tFrostW = pct(5, 0, 36);
+    const tCls = noTemp ? 'muted' : g.temp < 5 ? 'crit' : (g.temp < g.tempMin || g.temp > g.tempMax) ? 'warn' : 'ok';
+
+    const sPos = pct(g.soil, 0, 100);
+    const sSafeL = pct(g.soilMin, 0, 100);
+    const sSafeW = pct(g.soilMax, 0, 100) - sSafeL;
+    const sCls = (g.soil < g.soilMin || g.soil > g.soilMax) ? 'warn' : 'ok';
+
+    let soilClass = '', soilIconName = 'sun', soilMsg = `Radiación ${g.rad} W/m²`;
+    if (noTemp) {
+      soilClass = 'dry';
+      soilIconName = 'warn';
+      soilMsg = 'Sin datos · Sensor desconectado';
+    } else if (g.status === 'crit') {
+      soilClass = 'frost';
+      soilIconName = heatOn ? 'heat' : 'frost';
+      soilMsg = heatOn ? 'Calefacción encendida · Recuperando' : 'Calefacción apagada · Bajo 5 °C';
+    } else if (g.status === 'warn') {
+      soilClass = 'dry';
+      soilIconName = 'warn';
+      soilMsg = 'Suelo seco · Revisar riego';
+    } else if (pumpOn) {
+      soilClass = 'watering';
+      soilIconName = 'water';
+      soilMsg = `Riego activo · ${g.rad} W/m²`;
+    }
+    if (manualCount > 0) soilMsg = `${manualCount} en Manual · ` + soilMsg;
+
+    return `
+      <article class="syn-bay ${g.status === 'crit' ? 'is-crit' : g.status === 'warn' ? 'is-warn' : ''}" onclick="navigateTo('detail', ${g.id})">
+        <div class="syn-roof-wrap">${roofSvg}</div>
+        <div class="syn-body">
+          <div class="syn-header">
+            <div>
+              <div class="syn-title">${g.name}</div>
+              <div class="syn-crop">${g.crop}</div>
+              <div style="margin-top:5px; display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                <span class="status-badge ${g.status}">
+                  ${uiIcon(g.status === 'ok' ? 'check' : g.status, 12)}
+                  <span>${g.statusLabel}</span>
+                </span>
+                ${manualCount > 0 ? `<span class="status-badge manual">${uiIcon('hand', 11)}<span>Manual</span></span>` : ''}
+              </div>
+            </div>
+            <div>${botanicalSvg(g.crop, 52)}</div>
+          </div>
+
+          <!-- Dieter Rams Rango 1: Temperatura -->
+          <div class="rams-block">
+            <div class="rams-row-top">
+              <span class="rams-lbl">Temp. interior</span>
+              <span class="rams-val ${tCls}">${noTemp ? '--,-°' : g.temp.toFixed(1).replace('.', ',') + '°'}</span>
+            </div>
+            <div class="rams-ruler ${noTemp ? 'nodata' : ''}">
+              ${noTemp ? '' : `
+                <div class="rams-danger-zone" style="width:${tFrostW}%;"></div>
+                <div class="rams-safe-zone" style="left:${tSafeL}%; width:${tSafeW}%;"></div>
+                <div class="rams-needle ${tCls}" style="left:${tPos}%;"></div>
+              `}
+            </div>
+            <div class="rams-scale">
+              <span>${noTemp ? 'Sin señal' : '0°'}</span><span>${g.tempMin}°</span><span>${g.tempMax}°</span><span>36°C</span>
+            </div>
+          </div>
+
+          <!-- Dieter Rams Rango 2: Humedad suelo -->
+          <div class="rams-block">
+            <div class="rams-row-top">
+              <span class="rams-lbl">Humedad suelo</span>
+              <span class="rams-val ${sCls}">${g.soil}%</span>
+            </div>
+            <div class="rams-ruler">
+              <div class="rams-safe-zone" style="left:${sSafeL}%; width:${sSafeW}%;"></div>
+              <div class="rams-needle ${sCls}" style="left:${sPos}%;"></div>
+            </div>
+            <div class="rams-scale">
+              <span>0%</span><span>${g.soilMin}%</span><span>${g.soilMax}%</span><span>100%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="syn-soil-strip ${soilClass}">
+          <span style="display:inline-flex; align-items:center; gap:7px;">${uiIcon(soilIconName, 16)} ${soilMsg}</span>
+          <span>›</span>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+// ================= VIEW 2: DETALLE NIVEL 2 =================
+function setDetailTab(tab) {
+  state.detailTab = tab;
+  document.getElementById('detTabSensores').classList.toggle('active', tab === 'sensores');
+  document.getElementById('detTabActuadores').classList.toggle('active', tab === 'actuadores');
+  renderDetail();
+}
+
+function renderDetail() {
+  const gh = getGh(state.selectedGhId);
+  document.getElementById('detailGhTabs').innerHTML = state.greenhouses.map(g => `
+    <button class="pill-btn ${g.id === gh.id ? 'active' : ''}" onclick="navigateTo('detail', ${g.id})">Inv. ${g.id} · ${g.crop}</button>
+  `).join('');
+
+  const cont = document.getElementById('detailContent');
+  if (state.detailTab === 'sensores') {
+    const noTemp = gh.sensorLost || gh.temp === null;
+    const minS = noTemp ? 0 : Math.min(...gh.spark) - 1;
+    const maxS = noTemp ? 30 : Math.max(...gh.spark) + 1;
+    const pts = noTemp ? '' : gh.spark.map((v, i) => `${(10 + i * (260 / 5)).toFixed(1)},${(48 - ((v - minS) / (maxS - minS)) * 36).toFixed(1)}`).join(' ');
+    const lineCol = gh.status === 'crit' ? '#B83328' : '#2D523A';
+
+    cont.innerHTML = `
+      <div class="sensors-grid-2x2">
+        <div class="card sensor-card tint-temp">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="rams-lbl">Temperatura interior</span>
+            <span style="font-size:12px; color:#787368;">Óptimo ${gh.tempMin}–${gh.tempMax} °C</span>
+          </div>
+          <div style="display:flex; align-items:baseline; justify-content:space-between;">
+            <span class="rams-val ${noTemp ? 'muted' : gh.status === 'crit' ? 'crit' : ''}" style="font-size:34px;">${noTemp ? '--,- °C' : gh.temp.toFixed(1).replace('.', ',') + ' °C'}</span>
+            <span style="font-size:12px; color:${noTemp ? '#9A5F0F' : '#787368'}; font-weight:700;">${noTemp ? 'Sin comunicación' : 'Últimas 6 h'}</span>
+          </div>
+          ${noTemp
+            ? `<div style="height:56px; background:#F4F1EA; border-radius:9px; border:1px dashed #DFC08A; display:flex; align-items:center; justify-content:center; gap:6px; font-size:12.5px; font-weight:600; color:#8A560F;">${uiIcon('warn', 15)} Sensor sin datos · Último valor descartado</div>`
+            : `<svg width="100%" height="56" viewBox="0 0 280 56" style="background:#FCFBF8; border-radius:9px; border:1px solid #E5E0D5;">
+                 <polyline fill="none" stroke="${lineCol}" stroke-width="2.5" stroke-linecap="round" points="${pts}"/>
+               </svg>`
+          }
+        </div>
+
+        <div class="card sensor-card tint-soil">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="rams-lbl">Humedad del suelo</span>
+            <span style="font-size:12px; color:#787368;">Óptimo ${gh.soilMin}–${gh.soilMax} %</span>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px; margin:auto 0;">
+            <div style="display:flex; align-items:baseline; justify-content:space-between;">
+              <span class="rams-val ${gh.soil < gh.soilMin ? 'warn' : ''}" style="font-size:38px;">${gh.soil} <span style="font-size:16px; color:#787368;">%</span></span>
+              <span class="status-badge ${gh.soil < gh.soilMin ? 'warn' : 'ok'}">${gh.soil < gh.soilMin ? 'Suelo seco' : 'Humedad óptima'}</span>
+            </div>
+            <div class="rams-ruler" style="height:14px;">
+              <div class="rams-safe-zone" style="left:${gh.soilMin}%; width:${gh.soilMax - gh.soilMin}%;"></div>
+              <div class="rams-needle ${gh.soil < gh.soilMin ? 'warn' : 'ok'}" style="left:${gh.soil}%;"></div>
+            </div>
+            <div class="rams-scale">
+              <span>0%</span><span>${gh.soilMin}%</span><span>${gh.soilMax}%</span><span>100%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card sensor-card tint-hum">
+          <span class="rams-lbl">Humedad ambiental interior</span>
+          <div class="rams-val" style="font-size:38px;">${gh.airHum} <span style="font-size:16px; color:#787368;">% HR</span></div>
+          <span style="font-size:13px; color:#787368;">Exterior de referencia: 70 % HR</span>
+        </div>
+
+        <div class="card sensor-card tint-rad">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="rams-lbl">Radiación solar</span>
+            <span class="status-badge warn" style="background:#F7E8CC; color:#8C5E12;">${gh.radPhase}</span>
+          </div>
+          <div class="rams-val" style="font-size:38px;">${gh.rad} <span style="font-size:16px; color:#787368;">W/m²</span></div>
+          <span style="font-size:13px; color:#787368;">Fases solares: Subida · Pico · Bajada</span>
+        </div>
+      </div>
+    `;
+  } else {
+    cont.innerHTML = `
+      <div class="act-grid-3x2">
+        ${gh.actuators.map(a => `
+          <div class="card act-tile ${a.mode === 'Manual' ? 'is-manual' : a.on ? 'is-on' : ''}" onclick="openActuatorModal('${a.key}')">
+            <div style="display:flex; align-items:center; justify-content:space-between;">
+              <div style="width:40px; height:40px; border-radius:10px; background:#F4F1EA; display:flex; align-items:center; justify-content:center; color:#2A2925;">
+                ${uiIcon(a.icon, 20)}
+              </div>
+              <span class="status-badge ${a.mode === 'Manual' ? 'manual' : 'ok'}">
+                ${uiIcon(a.mode === 'Manual' ? 'hand' : 'auto', 12)}
+                <span>${a.mode}</span>
+              </span>
+            </div>
+            <div>
+              <div style="font-size:16px; font-weight:700; color:#2A2925;">${a.name}</div>
+              <div style="font-size:13.5px; font-weight:700; color:${a.on ? '#2F5D3D' : '#787368'}; margin-top:4px; display:flex; align-items:center; gap:5px;">
+                ${uiIcon('check', 14)} ${getActuatorStateText(a)}
+              </div>
+            </div>
+            <div style="font-size:12px; color:#787368; font-weight:600;">Tocar para controlar ›</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+}
+
+function openActuatorModal(actKey) {
+  state.activeActuatorKey = actKey;
+  renderActuatorModal();
+  document.getElementById('modalActuator').classList.add('open');
+}
+
+function renderActuatorModal() {
+  const gh = getGh(state.selectedGhId);
+  const a = gh.actuators.find(x => x.key === state.activeActuatorKey);
+  if (!a) return;
+  const cleanVerb = a.key === 'bomba' || a.key === 'calef' ? (a.on ? 'Apagar' : 'Encender')
+                  : (a.on ? 'Cerrar' : 'Abrir');
+  const stateLabel = getActuatorStateText(a);
+  const isLevelCtrl = a.key === 'ventana' || a.key === 'malla';
+  const levelOpts = a.key === 'ventana'
+    ? [{ v: 0, lbl: '0% · Cerrada' }, { v: 50, lbl: '50% · Media' }, { v: 100, lbl: '100% · Abierta' }]
+    : [{ v: 0, lbl: '0% · Recogida' }, { v: 50, lbl: '50% · Parcial' }, { v: 100, lbl: '100% · Desplegada' }];
+
+  const ctrlHtml = isLevelCtrl
+    ? `<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:8px;">
+         ${levelOpts.map(opt => `
+           <button class="btn ${a.level === opt.v ? 'btn-primary' : 'btn-secondary'}" style="min-height:46px; padding:0 8px; font-size:12.5px;" ${a.sending ? 'disabled' : ''} onclick="requestActuatorLevel(${opt.v})">${opt.lbl}</button>
+         `).join('')}
+       </div>`
+    : `<button class="btn ${a.on ? 'btn-secondary' : 'btn-primary'}" ${a.sending ? 'disabled' : ''} onclick="requestActuatorToggle()">${cleanVerb} ${a.name.toLowerCase()} ahora</button>
+       ${(a.key === 'bomba' || a.key === 'valvula')
+         ? `<button class="btn btn-soft-blue" ${a.sending ? 'disabled' : ''} onclick="requestImmediateIrrigation()">Lanzar riego extraordinario ahora (${state.progValues.aguaMm} mm)</button>`
+         : ''}`;
+
+  document.getElementById('modalActuatorBody').innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between;">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div style="width:42px; height:42px; border-radius:10px; background:#F4F1EA; display:flex; align-items:center; justify-content:center;">${uiIcon(a.icon, 22)}</div>
+        <div>
+          <div style="font-size:17px; font-weight:800;">${a.name}</div>
+          <div style="font-size:13px; color:#787368;">${gh.name} · ${gh.crop}</div>
+        </div>
+      </div>
+      <span class="status-badge ${a.mode === 'Manual' ? 'manual' : 'ok'}">${a.mode}</span>
+    </div>
+
+    <div class="info-strip" style="display:flex; justify-content:space-between; align-items:center;">
+      <span style="font-size:13px; font-weight:600; color:#5C584F;">Estado real</span>
+      <b style="font-size:15px; color:${a.sending ? '#2C5E7A' : a.on ? '#2F5D3D' : '#3E3C36'};">
+        ${a.sending ? 'Enviando orden...' : `Confirmado: ${stateLabel}`}
+      </b>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      ${ctrlHtml}
+      <button class="btn ${a.mode === 'Auto' ? 'btn-soft-manual' : 'btn-soft-green'}" onclick="switchActuatorModeInModal()">
+        ${a.mode === 'Auto' ? 'Cambiar a modo Manual' : 'Devolver a Automático'}
+      </button>
+      <button class="btn btn-secondary" onclick="closeModal('modalActuator')">Cerrar</button>
+    </div>
+  `;
+}
+
+function switchActuatorModeInModal() {
+  const gh = getGh(state.selectedGhId);
+  const a = gh.actuators.find(x => x.key === state.activeActuatorKey);
+  if (a.mode === 'Auto') {
+    closeModal('modalActuator');
+    openConfirm(
+      `Pasar "${a.name}" a modo Manual`,
+      `¿Confirmas desactivar el control automático para <b>${a.name}</b> en ${gh.name}?`,
+      () => {
+        a.mode = 'Manual';
+        logAction(`Inv. ${gh.id}`, `${a.name} a Manual`, 'Control manual habilitado por operario', 'Manual');
+        renderAll();
+        openActuatorModal(a.key);
+        showToast(`${a.name} en modo Manual`);
+      },
+      'Pasar a Manual'
+    );
+  } else {
+    a.mode = 'Auto';
+    logAction(`Inv. ${gh.id}`, `${a.name} a Automático`, 'Control automático restablecido', 'Auto');
+    renderAll();
+    renderActuatorModal();
+    showToast(`${a.name} devuelto a Automático`);
+  }
+}
+
+function applyActuatorLevel(gh, a, nextLevel) {
+  a.sending = true;
+  renderActuatorModal();
+  setTimeout(() => {
+    a.sending = false;
+    a.level = nextLevel;
+    a.on = nextLevel > 0;
+    const txt = getActuatorStateText(a);
+    logAction(`Inv. ${gh.id}`, `${a.name}: ${txt}`, `Ajuste inmediato en modo ${a.mode}`, 'Manual');
+    renderAll();
+    renderActuatorModal();
+    showToast(`${a.name}: confirmado (${txt})`);
+  }, 650);
+}
+
+function requestActuatorLevel(nextLevel) {
+  const gh = getGh(state.selectedGhId);
+  const a = gh.actuators.find(x => x.key === state.activeActuatorKey);
+  if (a.level === nextLevel) return;
+  if (a.mode === 'Auto') {
+    closeModal('modalActuator');
+    openConfirm(
+      `Ajustar ${a.name} al ${nextLevel}%`,
+      `<b>${a.name}</b> está en Automático. ¿Pasar a Manual y aplicar <b>${nextLevel}%</b> ahora en ${gh.name}?`,
+      () => {
+        a.mode = 'Manual';
+        openActuatorModal(a.key);
+        applyActuatorLevel(gh, a, nextLevel);
+      },
+      'Confirmar cambio'
+    );
+  } else {
+    applyActuatorLevel(gh, a, nextLevel);
+  }
+}
+
+function applyActuatorToggle(gh, a, nextOn) {
+  a.sending = true;
+  renderActuatorModal();
+  setTimeout(() => {
+    a.sending = false;
+    a.on = nextOn;
+    const txt = getActuatorStateText(a);
+    logAction(`Inv. ${gh.id}`, `${a.name}: ${txt}`, `Accionamiento inmediato en modo ${a.mode}`, 'Manual');
+    renderAll();
+    renderActuatorModal();
+    showToast(`${a.name}: confirmado (${txt})`);
+  }, 650);
+}
+
+function requestActuatorToggle() {
+  const gh = getGh(state.selectedGhId);
+  const a = gh.actuators.find(x => x.key === state.activeActuatorKey);
+  const nextOn = !a.on;
+  const actionWord = a.key === 'bomba' || a.key === 'calef' ? (nextOn ? 'Encender' : 'Apagar') : (nextOn ? 'Abrir' : 'Cerrar');
+  if (a.key === 'calef' && !nextOn && gh.temp < 5.0) {
+    closeModal('modalActuator');
+    openConfirm(
+      'Riesgo de helada',
+      `${gh.name} sigue por debajo de 5,0 °C. ¿Seguro que quieres apagar la calefacción?`,
+      () => { a.mode = 'Manual'; openActuatorModal(a.key); applyActuatorToggle(gh, a, false); },
+      'Sí, apagar'
+    );
+    return;
+  }
+  if (a.mode === 'Auto') {
+    closeModal('modalActuator');
+    openConfirm(
+      `${actionWord} ${a.name.toLowerCase()}`,
+      `El subsistema está en Automático. ¿Pasar a Manual y <b>${actionWord.toLowerCase()}</b> ahora en ${gh.name}?`,
+      () => { a.mode = 'Manual'; openActuatorModal(a.key); applyActuatorToggle(gh, a, nextOn); },
+      `${actionWord} ahora`
+    );
+  } else {
+    applyActuatorToggle(gh, a, nextOn);
+  }
+}
+
+function runExtraIrrigation(gh, mm, fromModal) {
+  const pump = gh.actuators.find(x => x.key === 'bomba');
+  const valve = gh.actuators.find(x => x.key === 'valvula');
+  pump.mode = 'Manual';
+  valve.mode = 'Manual';
+  pump.sending = true;
+  valve.sending = true;
+  if (fromModal) renderActuatorModal();
+  setTimeout(() => {
+    pump.sending = false;
+    valve.sending = false;
+    pump.on = true;
+    valve.on = true;
+    const prevSoil = gh.soil;
+    gh.soil = Math.min(82, gh.soil + 14);
+    if (gh.soil >= gh.soilMin && gh.status === 'warn') {
+      gh.status = 'ok';
+      gh.statusLabel = 'Normal';
+    }
+    const dryAlarm = state.alarms.find(x => x.ghId === gh.id && x.id === 2 && x.active);
+    if (dryAlarm && gh.soil >= gh.soilMin) {
+      dryAlarm.active = false;
+      dryAlarm.ack = true;
+      dryAlarm.resolution = `Solucionado mediante riego manual extraordinario de ${mm} mm (suelo pasó de ${prevSoil}% a ${gh.soil}%).`;
+    }
+    logAction(`Inv. ${gh.id}`, `Riego extraordinario (${mm} mm)`, `Suelo de ${prevSoil}% a ${gh.soil}% · Bomba y válvula abiertas`, 'Manual');
+    renderAll();
+    if (fromModal) renderActuatorModal();
+    showToast(`Riego de ${mm} mm confirmado en ${gh.name} (${gh.soil}%)`);
+  }, 650);
+}
+
+function requestImmediateIrrigation() {
+  const gh = getGh(state.selectedGhId);
+  const mm = state.progValues.aguaMm;
+  closeModal('modalActuator');
+  openConfirm(
+    'Riego manual en el momento',
+    `¿Lanzar riego extraordinario de <b>${mm} mm</b> ahora en <b>${gh.name}</b> (humedad actual ${gh.soil}%)?`,
+    () => {
+      openActuatorModal(state.activeActuatorKey || 'bomba');
+      runExtraIrrigation(gh, mm, true);
+    },
+    'Lanzar riego ahora'
+  );
+}
+
+// ================= VIEW 3: ALARMAS =================
+function renderAlarmas() {
+  const filters = ['Todas', 'Críticas', 'Avisos previos', 'Normales'];
+  document.getElementById('alarmFilterPills').innerHTML = filters.map(f => `
+    <button class="pill-btn ${state.alarmFilter === f ? 'active' : ''}" onclick="state.alarmFilter='${f}'; renderAlarmas();">${f}</button>
+  `).join('');
+
+  const filtered = state.alarms.filter(a => {
+    if (state.alarmFilter === 'Todas') return true;
+    if (state.alarmFilter === 'Críticas') return a.level === 'crit';
+    if (state.alarmFilter === 'Avisos previos') return a.level === 'warn';
+    return a.level === 'info';
+  });
+  if (!filtered.some(a => a.id === state.selectedAlarmId) && filtered.length > 0) state.selectedAlarmId = filtered[0].id;
+
+  document.getElementById('alarmList').innerHTML = filtered.map(a => `
+    <div class="alarm-row ${a.level} ${a.id === state.selectedAlarmId ? 'selected' : ''}" onclick="state.selectedAlarmId=${a.id}; renderAlarmas();">
+      <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+        <span style="color:${a.level === 'crit' ? '#B22A1E' : a.level === 'warn' ? '#9A5F0F' : '#787368'}; display:flex;">
+          ${uiIcon(a.level === 'crit' ? 'crit' : a.level === 'warn' ? 'warn' : 'check', 18)}
+        </span>
+        <div style="min-width:0;">
+          <div style="font-size:14px; font-weight:700; color:#2A2925;">${a.title}</div>
+          <div style="font-size:12px; color:#787368;">Inv. ${a.ghId} (${a.crop}) · ${a.time}</div>
+        </div>
+      </div>
+      ${a.active && !a.ack
+        ? `<button class="btn btn-secondary" style="min-height:42px; padding:0 12px;" onclick="event.stopPropagation(); ackAlarm(${a.id});">Reconocer</button>`
+        : `<span class="status-badge ${a.active ? 'warn' : 'ok'}">${a.active ? 'Reconocida' : 'Cerrada'}</span>`
+      }
+    </div>
+  `).join('');
+
+  const sel = state.alarms.find(a => a.id === state.selectedAlarmId) || filtered[0];
+  const panel = document.getElementById('alarmDetailPanel');
+  if (!sel) { panel.innerHTML = `<div style="margin:auto; color:#787368;">Sin incidencias en este filtro.</div>`; return; }
+
+  let cta = '';
+  if (sel.level === 'crit' && sel.active) {
+    cta = `<button class="btn btn-danger" style="width:100%;" onclick="ackAlarm(${sel.id}); navigateTo('emergencia');">${sel.ack ? 'Abrir calefacción de emergencia →' : 'Reconocer y abrir calefacción →'}</button>`;
+  } else if (sel.level === 'warn' && sel.active) {
+    cta = `<button class="btn btn-primary" style="width:100%;" onclick="navigateTo('detail', ${sel.ghId})">Ir a Invernadero ${sel.ghId} →</button>`;
+  }
+
+  panel.innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <div>
+        <div style="font-family:Georgia, serif; font-size:17px; font-weight:600;">${sel.title}</div>
+        <div style="font-size:12px; color:#787368;">Inv. ${sel.ghId} · ${sel.crop} · ${sel.time}</div>
+      </div>
+      ${botanicalSvg(sel.crop, 44)}
+    </div>
+    <div class="info-strip"><div class="info-strip-lbl">Causa</div><div>${sel.cause}</div></div>
+    <div class="info-strip"><div class="info-strip-lbl">Riesgo</div><div>${sel.risk}</div></div>
+    <div class="info-strip"><div class="info-strip-lbl">Acción</div><div>${sel.action}</div></div>
+    ${(!sel.active && sel.resolution)
+      ? `<div class="info-strip" style="background:#E9F0EA; border-color:#C2D5C5;"><div class="info-strip-lbl" style="color:#2F5D3D;">Cómo se solucionó</div><div style="color:#1E3F29;">${sel.resolution}</div></div>`
+      : ''}
+    <div style="margin-top:auto;">${cta}</div>
+  `;
+}
+
+function ackAlarm(id) {
+  const a = state.alarms.find(x => x.id === id);
+  if (a && !a.ack) {
+    a.ack = true;
+    logAction(`Inv. ${a.ghId}`, `Alarma reconocida: ${a.title}`, 'Aviso acústico silenciado por operario', 'Alarma');
+  }
+  renderAll();
+  showToast('Alarma reconocida · Sonido silenciado');
+}
+
+// ================= VIEW 4: EMERGENCIA =================
+function renderEmergencia() {
+  const b = document.getElementById('emergBanner');
+  b.style.background = state.emergManual ? '#EFEBF7' : '#E7EFE8';
+  b.style.borderColor = state.emergManual ? '#C9BFE3' : '#C2D5C5';
+  b.style.color = state.emergManual ? '#5B4B8A' : '#2F5D3D';
+  b.innerHTML = state.emergManual
+    ? `${uiIcon('hand', 16)} <span>Calefacción en <b>modo MANUAL</b>. Recuerda devolverla a automático al superar 5,0 °C.</span>`
+    : `${uiIcon('check', 16)} <span>Calefacción devuelta a <b>modo AUTOMÁTICO</b>.</span>`;
+
+  const safeTemp = state.emergTemp >= 5.0;
+  document.getElementById('emergLeftPanel').innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+      <div>
+        <div style="font-family:Georgia, serif; font-size:17px; font-weight:600;">Calefacción · Invernadero 2</div>
+        <div style="font-size:12px; color:#787368;">Acceso rápido de emergencia · Sin contraseña</div>
+      </div>
+      ${botanicalSvg('Lechuga', 42)}
+    </div>
+    <div class="info-strip" style="display:flex; justify-content:space-between; align-items:center;">
+      <div>
+        <div class="info-strip-lbl">Estado real</div>
+        <div style="font-size:24px; font-weight:800; color:${state.emergHeatingOn ? '#2F5D3D' : '#B22A1E'};">${state.emergSending ? 'Enviando...' : state.emergHeatingOn ? 'Encendida' : 'Apagada'}</div>
+      </div>
+      <span class="status-badge ${state.emergSending ? 'warn' : state.emergHeatingOn ? 'ok' : 'crit'}">${state.emergSending ? 'Esperando' : 'Confirmado'}</span>
+    </div>
+    <div style="display:flex; flex-direction:column; gap:10px; margin-top:auto;">
+      <button class="btn ${state.emergHeatingOn ? 'btn-soft-danger' : 'btn-primary'}" onclick="toggleEmergHeating()">
+        ${uiIcon('heat', 16)}
+        <span>${state.emergHeatingOn ? 'Apagar calefacción (confirmar)' : 'Encender calefacción ahora'}</span>
+      </button>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <button class="btn btn-soft-green" ${state.emergManual && safeTemp ? '' : 'disabled'} onclick="returnEmergToAuto()">Volver a auto</button>
+        <button class="btn btn-primary" ${!state.emergManual && safeTemp ? '' : 'disabled'} onclick="closeEmergencyFlow()">Cerrar emergencia</button>
+      </div>
+    </div>
+  `;
+
+  const pts = state.emergHistory.map((v, i) => `${(34 + i * (370 / Math.max(1, state.emergHistory.length - 1))).toFixed(1)},${(170 - (v / 10) * 140).toFixed(1)}`).join(' ');
+  const safeY = 170 - (5 / 10) * 140;
+
+  document.getElementById('emergRightPanel').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <div><div style="font-family:Georgia, serif; font-size:17px; font-weight:600;">Temperatura en tiempo real</div><div style="font-size:13px; color:#787368;">Mínimo seguro: <b>5,0 °C</b></div></div>
+      <div style="font-size:34px; font-weight:800; color:${safeTemp ? '#2F5D3D' : '#B22A1E'};">${state.emergTemp.toFixed(1).replace('.', ',')} <span style="font-size:16px; color:#787368;">°C</span></div>
+    </div>
+    <svg width="100%" height="100%" viewBox="0 0 420 190" preserveAspectRatio="none" style="background:#FCFBF8; border:1px solid #E5E0D5; border-radius:11px; flex:1;">
+      <rect x="34" y="14" width="374" height="${safeY - 14}" fill="#E7EFE8"/>
+      <rect x="34" y="${safeY}" width="374" height="${170 - safeY}" fill="#F9E5E3"/>
+      <line x1="34" y1="${safeY}" x2="408" y2="${safeY}" stroke="#2F5D3D" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="8" y="${safeY + 4}" font-size="12" fill="#2F5D3D" font-weight="700">5°</text>
+      <text x="8" y="30" font-size="12" fill="#787368">9°</text>
+      <text x="8" y="170" font-size="12" fill="#787368">0°</text>
+      <polyline fill="none" stroke="${safeTemp ? '#2F5D3D' : '#B83328'}" stroke-width="3" stroke-linecap="round" points="${pts}"/>
+    </svg>
+    <div style="display:flex; justify-content:flex-end;">
+      <button class="btn btn-soft-green" style="min-height:42px; font-size:13px;" onclick="simulateTempRise()">+ Simular subida (+2,0 °C)</button>
+    </div>
+  `;
+}
+
+function toggleEmergHeating() {
+  if (state.emergHeatingOn && state.emergTemp < 5.0) {
+    openConfirm('Riesgo de helada', 'La temperatura sigue bajo 5,0 °C. ¿Seguro que quieres apagar la calefacción?', () => performEmergToggle(false), 'Sí, apagar');
+  } else { performEmergToggle(!state.emergHeatingOn); }
+}
+function performEmergToggle(nextOn) {
+  state.emergSending = true; renderEmergencia();
+  setTimeout(() => {
+    state.emergSending = false; state.emergHeatingOn = nextOn;
+    const cal = getGh(2).actuators.find(a => a.key === 'calef');
+    cal.on = nextOn; cal.mode = state.emergManual ? 'Manual' : 'Auto';
+    logAction('Inv. 2', nextOn ? 'Calefacción emergencia encendida' : 'Calefacción emergencia apagada', `Modo ${cal.mode} · Temp actual ${state.emergTemp.toFixed(1).replace('.', ',')} °C`, 'Emergencia');
+    renderAll(); showToast(nextOn ? 'Calefacción encendida y confirmada' : 'Calefacción apagada');
+  }, 650);
+}
+function simulateTempRise() {
+  state.emergTemp = Math.min(9.5, +(state.emergTemp + 2.0).toFixed(1));
+  state.emergHistory.push(state.emergTemp);
+  if (state.emergHistory.length > 7) state.emergHistory.shift();
+  const gh2 = getGh(2); gh2.temp = state.emergTemp; gh2.spark = [...state.emergHistory.slice(-6)];
+  if (state.emergTemp >= 5.0) { gh2.status = 'ok'; gh2.statusLabel = 'Normal'; }
+  renderAll();
+}
+function returnEmergToAuto() {
+  state.emergManual = false;
+  getGh(2).actuators.find(a => a.key === 'calef').mode = 'Auto';
+  logAction('Inv. 2', 'Calefacción devuelta a Automático', `Temperatura segura alcanzada (${state.emergTemp.toFixed(1).replace('.', ',')} °C)`, 'Auto');
+  renderAll(); showToast('Calefacción devuelta a Automático');
+}
+function closeEmergencyFlow() {
+  const crit = state.alarms.find(a => a.id === 1);
+  if (crit) {
+    crit.active = false;
+    crit.ack = true;
+    crit.resolution = `Solucionado activando calefacción manual de emergencia hasta alcanzar ${state.emergTemp.toFixed(1).replace('.', ',')} °C y devolviendo el sistema a Automático.`;
+  }
+  logAction('Inv. 2', 'Alarma de helada cerrada', `Cierre verificado a ${state.emergTemp.toFixed(1).replace('.', ',')} °C`, 'Emergencia');
+  showToast('Emergencia cerrada y guardada en histórico');
+  navigateTo('supervision');
+}
+
+// ================= VIEW 5: PROGRAMACION =================
+function setProgTab(t) {
+  state.progTab = t;
+  document.getElementById('progTabRiego').classList.toggle('active', t === 'riego');
+  document.getElementById('progTabClima').classList.toggle('active', t === 'clima');
+  document.getElementById('progRiegoCard').style.display = t === 'riego' ? 'flex' : 'none';
+  document.getElementById('progClimaCard').style.display = t === 'clima' ? 'flex' : 'none';
+}
+
+function renderProgramacion() {
+  document.getElementById('progGhTabs').innerHTML = state.greenhouses.map(g => `
+    <button class="pill-btn ${g.id === state.progGhId ? 'active' : ''}" onclick="state.progGhId=${g.id}; renderProgramacion();">Inv. ${g.id} · ${g.crop}</button>
+  `).join('');
+
+  const gh = getGh(state.progGhId);
+  document.getElementById('progCropIcon').innerHTML = botanicalSvg(gh.crop, 40);
+  const st = document.getElementById('progSoilStatus');
+  st.className = 'status-badge ' + (gh.soil < gh.soilMin ? 'warn' : 'ok');
+  st.textContent = `Suelo actual: ${gh.soil}% humedad`;
+
+  document.getElementById('progClimaCropIcon').innerHTML = botanicalSvg(gh.crop, 40);
+  const tst = document.getElementById('progTempStatus');
+  tst.className = 'status-badge ' + gh.status;
+  tst.textContent = `Temp. actual: ${gh.temp.toFixed(1).replace('.', ',')} °C`;
+
+  document.getElementById('seasonPills').innerHTML = ['Invierno', 'Primavera', 'Verano', 'Otoño'].map(s => `
+    <button class="season-pill ${state.progValues.temporada === s ? 'active' : ''}" onclick="state.progValues.temporada='${s}'; state.progDirty=true; renderProgramacion();">${s}</button>
+  `).join('');
+
+  syncProgInputs();
+}
+
+function syncProgInputs() {
+  const v = state.progValues;
+  document.getElementById('valHumMin').textContent = `${v.humMin} %`;
+  document.getElementById('valAguaMm').textContent = `${v.aguaMm} mm`;
+  document.getElementById('valTempMinRiego').textContent = `${v.tempMinRiego} °C`;
+  document.getElementById('valTempObj').textContent = `${v.tempObj} °C`;
+  document.getElementById('valLuzMax').textContent = `${v.luzMax} W/m²`;
+  document.getElementById('progHorario').value = v.horario;
+
+  const lbl = document.getElementById('progDirtyLabel');
+  lbl.style.color = state.progDirty ? '#9A5F0F' : '#2F5D3D';
+  lbl.textContent = state.progDirty ? 'Cambios sin guardar' : 'Todo guardado';
+  document.getElementById('progSaveBtn').disabled = !state.progDirty;
+}
+function stepProg(f, d, min, max) {
+  const nxt = Math.max(min, Math.min(max, state.progValues[f] + d));
+  if (nxt !== state.progValues[f]) { state.progValues[f] = nxt; state.progDirty = true; syncProgInputs(); }
+}
+function setTargetTempQuick(t) { state.progValues.tempObj = t; state.progDirty = (t !== state.progBaseTemp); syncProgInputs(); }
+function markProgDirty() { state.progValues.horario = document.getElementById('progHorario').value; state.progDirty = true; syncProgInputs(); }
+function cancelProgChanges() { state.progValues.tempObj = state.progBaseTemp; state.progDirty = false; syncProgInputs(); showToast('Cambios descartados'); }
+function saveProgChanges() {
+  const delta = Math.abs(state.progValues.tempObj - state.progBaseTemp);
+  const gh = getGh(state.progGhId);
+  if (delta >= 10) {
+    document.getElementById('bruscoSub').textContent = `${gh.name} · Consigna de clima`;
+    document.getElementById('bruscoDeltaText').textContent = `${state.progBaseTemp} °C → ${state.progValues.tempObj} °C (Δ ${delta} °C)`;
+    document.getElementById('modalBrusco').classList.add('open');
+  } else {
+    state.progBaseTemp = state.progValues.tempObj; state.progDirty = false;
+    logAction(`Inv. ${gh.id}`, 'Programación actualizada', `Temp. ${state.progValues.tempObj} °C · Riego ${state.progValues.aguaMm} mm (${state.progValues.temporada})`, 'Consigna');
+    renderAll();
+    showToast('Programación guardada');
+  }
+}
+function confirmBruscoSave() {
+  const gh = getGh(state.progGhId);
+  const prevT = state.progBaseTemp;
+  state.progBaseTemp = state.progValues.tempObj; state.progDirty = false; closeModal('modalBrusco');
+  logAction(`Inv. ${gh.id}`, 'Cambio brusco de consigna', `Temp. objetivo de ${prevT} °C a ${state.progValues.tempObj} °C confirmada`, 'Consigna');
+  renderAll();
+  showToast('Cambio brusco confirmado y guardado');
+}
+function confirmExtraIrrigation() {
+  const gh = getGh(state.progGhId);
+  const mm = state.progValues.aguaMm;
+  openConfirm('Riego manual extraordinario', `¿Aplicar <b>${mm} mm</b> ahora en <b>${gh.name}</b>?`, () => runExtraIrrigation(gh, mm, false), 'Iniciar riego');
+}
+
+// ================= VIEW 6: HISTORICOS =================
+const HIST_MONTHS = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const HIST_MONTHS_SHORT = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+const HIST_CAMPAIGNS = [
+  { key: '25-26', label: '2025/26', tempShift: 0, soilShift: 0 },
+  { key: '24-25', label: '2024/25', tempShift: -1.4, soilShift: 4 },
+  { key: '23-24', label: '2023/24', tempShift: 1.2, soilShift: -6 },
+  { key: '22-23', label: '2022/23', tempShift: 0.6, soilShift: -3 },
+  { key: '21-22', label: '2021/22', tempShift: -0.9, soilShift: 5 },
+  { key: '20-21', label: '2020/21', tempShift: -1.8, soilShift: 7 },
+  { key: '19-20', label: '2019/20', tempShift: 0.9, soilShift: -4 },
+  { key: '18-19', label: '2018/19', tempShift: -0.4, soilShift: 2 },
+  { key: '17-18', label: '2017/18', tempShift: 1.5, soilShift: -8 },
+  { key: '16-17', label: '2016/17', tempShift: 0.3, soilShift: -2 },
+  { key: '15-16', label: '2015/16', tempShift: -1.1, soilShift: 3 }
+];
+
+function setHistRange(range) {
+  state.histRange = range;
+  state.selectedHistRow = 0;
+  renderHistoricos();
+}
+
+function stepHistPeriod(delta) {
+  if (state.histRange === 'mensual') {
+    state.histMonthIdx = (state.histMonthIdx + delta + 12) % 12;
+  } else if (state.histRange === 'diaria') {
+    let nextDay = state.histDay + delta;
+    if (nextDay < 1) { state.histMonthIdx = (state.histMonthIdx + 11) % 12; nextDay = 28; }
+    else if (nextDay > 28) { state.histMonthIdx = (state.histMonthIdx + 1) % 12; nextDay = 1; }
+    state.histDay = nextDay;
+  }
+  state.selectedHistRow = 0;
+  renderHistoricos();
+}
+
+function getHistData(campAKey, campBKey, ghId, range, monthIdx, day) {
+  const idxA = Math.max(0, HIST_CAMPAIGNS.findIndex(c => c.key === campAKey));
+  const idxB = Math.max(0, HIST_CAMPAIGNS.findIndex(c => c.key === campBKey));
+  const campA = HIST_CAMPAIGNS[idxA];
+  const campB = HIST_CAMPAIGNS[idxB];
+  const ghOffset = ghId === 1 ? 1.5 : ghId === 2 ? -2.0 : 2.5;
+  const ghSoilOffset = ghId === 1 ? 3 : ghId === 2 ? 6 : -7;
+  const clampTemp = v => Math.max(-3, Math.min(34, Math.round(v * 10) / 10));
+  const clampSoil = v => Math.max(22, Math.min(86, Math.round(v)));
+
+  const buildWaveT = (camp, cIdx, i, seed) => camp.key === '25-26'
+    ? Math.sin(i * 0.9 + seed) * 1.1
+    : Math.cos(i * 0.8 + cIdx + seed) * 1.6;
+  const buildWaveS = (camp, cIdx, i, seed) => camp.key === '25-26'
+    ? Math.cos(i * 0.7 + seed) * 3
+    : Math.sin(i * 0.8 + cIdx + seed) * 4;
+
+  if (range === 'anual') {
+    const seasonalBaseT = [11, 13, 17, 20, 23, 27, 30, 29, 25, 20, 15, 12];
+    const seasonalBaseS = [66, 63, 58, 54, 49, 44, 39, 41, 48, 56, 62, 65];
+    const curTemp = seasonalBaseT.map((t, i) => clampTemp(t + ghOffset + campA.tempShift + buildWaveT(campA, idxA, i, ghId)));
+    const oldTemp = seasonalBaseT.map((t, i) => clampTemp(t + ghOffset + campB.tempShift + buildWaveT(campB, idxB, i, ghId)));
+    const curSoil = seasonalBaseS.map((s, i) => clampSoil(s + ghSoilOffset + campA.soilShift + buildWaveS(campA, idxA, i, ghId)));
+    const oldSoil = seasonalBaseS.map((s, i) => clampSoil(s + ghSoilOffset + campB.soilShift + buildWaveS(campB, idxB, i, ghId)));
+    const xLabels = HIST_MONTHS_SHORT.map((m, idx) => ({ idx, text: m }));
+    const events = [
+      { fecha: '12/01', idx: 0, evento: ghId === 2 ? 'Helada nocturna' : 'Frío intenso', valor: `${curTemp[0]} °C` },
+      { fecha: '03/03', idx: 2, evento: 'Bomba averiada', valor: '0 L/m' },
+      { fecha: '18/07', idx: 6, evento: 'Pico térmico / suelo seco', valor: `${curSoil[6]} %` },
+      { fecha: '09/10', idx: 9, evento: 'Sensor sin datos', valor: 'N/D' }
+    ];
+    return { labelA: campA.label, labelB: campB.label, curTemp, oldTemp, curSoil, oldSoil, xLabels, events };
+  }
+
+  if (range === 'diaria') {
+    const diurnalT = [11, 10, 9.5, 12, 17, 22, 26, 28, 27, 23, 18, 14, 12];
+    const diurnalS = [61, 61, 60, 59, 57, 53, 49, 46, 58, 60, 59, 58, 58];
+    const seasonBias = Math.sin((monthIdx - 1) * 0.52) * 5.5;
+    const dayWave = Math.cos(day * 0.6);
+    const curTemp = diurnalT.map((t, i) => clampTemp(t + seasonBias + ghOffset * 0.6 + campA.tempShift + dayWave * 1.1 + buildWaveT(campA, idxA, i, day) * 0.6));
+    const oldTemp = diurnalT.map((t, i) => clampTemp(t + seasonBias + ghOffset * 0.6 + campB.tempShift + dayWave * 1.1 + buildWaveT(campB, idxB, i, day) * 0.6));
+    const curSoil = diurnalS.map((s, i) => clampSoil(s + ghSoilOffset - seasonBias * 0.8 + campA.soilShift + buildWaveS(campA, idxA, i, day) * 0.6));
+    const oldSoil = diurnalS.map((s, i) => clampSoil(s + ghSoilOffset - seasonBias * 0.8 + campB.soilShift + buildWaveS(campB, idxB, i, day) * 0.6));
+    const xLabels = [0, 2, 4, 6, 8, 10, 12].map(idx => ({ idx, text: `${String(idx * 2).padStart(2, '0')}h` }));
+    const dd = `${String(day).padStart(2, '0')}/${String(monthIdx + 1).padStart(2, '0')}`;
+    const events = [
+      { fecha: `${dd} 04:00`, idx: 2, evento: 'Mínima madrugada', valor: `${curTemp[2]} °C` },
+      { fecha: `${dd} 14:00`, idx: 7, evento: 'Pico de radiación', valor: `${curSoil[7]} %` },
+      { fecha: `${dd} 16:00`, idx: 8, evento: 'Ciclo de riego', valor: '+12 %' }
+    ];
+    return { labelA: campA.label, labelB: campB.label, curTemp, oldTemp, curSoil, oldSoil, xLabels, events };
+  }
+
+  // Granularidad mensual por defecto (día a día del mes elegido)
+  const mm = String(monthIdx + 1).padStart(2, '0');
+  const mTempCenter = 16 + Math.sin((monthIdx - 1) * 0.52) * 6.5 + ghOffset;
+  const mSoilCenter = 56 - Math.sin((monthIdx - 1) * 0.52) * 7 + ghSoilOffset;
+  const n = 15;
+  const curTemp = Array.from({ length: n }, (_, i) => clampTemp(mTempCenter + campA.tempShift + buildWaveT(campA, idxA, i, monthIdx) * 2.1));
+  const oldTemp = Array.from({ length: n }, (_, i) => clampTemp(mTempCenter + campB.tempShift + buildWaveT(campB, idxB, i, monthIdx) * 2.1));
+  const curSoil = Array.from({ length: n }, (_, i) => clampSoil(mSoilCenter + campA.soilShift + buildWaveS(campA, idxA, i, monthIdx) * 1.9));
+  const oldSoil = Array.from({ length: n }, (_, i) => clampSoil(mSoilCenter + campB.soilShift + buildWaveS(campB, idxB, i, monthIdx) * 1.9));
+  const xLabels = [
+    { idx: 0, text: '1' }, { idx: 2, text: '5' }, { idx: 4, text: '10' },
+    { idx: 7, text: '15' }, { idx: 10, text: '20' }, { idx: 12, text: '25' }, { idx: 14, text: '30' }
+  ];
+  const events = [
+    { fecha: `04/${mm}`, idx: 2, evento: monthIdx <= 2 || monthIdx >= 10 ? 'Alerta térmica' : 'Ventilación 100%', valor: `${curTemp[2]} °C` },
+    { fecha: `12/${mm}`, idx: 5, evento: 'Bomba revisada', valor: `${curSoil[5]} %` },
+    { fecha: `20/${mm}`, idx: 9, evento: 'Bajada de humedad', valor: `${curSoil[9]} %` },
+    { fecha: `27/${mm}`, idx: 13, evento: 'Ajuste de consigna', valor: `${curTemp[13]} °C` }
+  ];
+  return { labelA: campA.label, labelB: campB.label, curTemp, oldTemp, curSoil, oldSoil, xLabels, events };
+}
+
+function toggleHistVar(key) {
+  state.histVars[key] = !state.histVars[key];
+  if (!state.histVars.temp && !state.histVars.soil) state.histVars.temp = true;
+  renderHistoricos();
+}
+
+function renderHistoricos() {
+  const campA = document.getElementById('histCampASelect').value;
+  const campB = document.getElementById('histCampBSelect').value;
+  const gh = getGh(Number(document.getElementById('histGhSelect').value));
+  const ds = getHistData(campA, campB, gh.id, state.histRange, state.histMonthIdx, state.histDay);
+  const nPts = ds.curTemp.length;
+  const showTemp = state.histVars.temp;
+  const showSoil = state.histVars.soil;
+
+  const w = 520, h = 230;
+  const padL = 42;
+  const padR = (showTemp && showSoil) ? 40 : 20;
+  const padT = 18, padB = 28;
+  const chartW = w - padL - padR, chartH = h - padT - padB;
+  const toX = idx => padL + (idx / Math.max(1, nPts - 1)) * chartW;
+  const toYTemp = v => padT + chartH - ((v + 5) / 40) * chartH;
+  const toYSoil = v => padT + chartH - (v / 100) * chartH;
+
+  let svg = '';
+  if (showTemp) {
+    [-5, 5, 15, 25, 35].forEach(val => {
+      const y = toYTemp(val);
+      svg += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#E5E0D5"/><text x="6" y="${y + 4}" font-size="11.5" fill="#787368">${val}°</text>`;
+    });
+    if (showSoil) {
+      [0, 25, 50, 75, 100].forEach(val => {
+        const y = toYSoil(val);
+        svg += `<text x="${w - padR + 5}" y="${y + 4}" font-size="11" fill="#3A7898">${val}%</text>`;
+      });
+    }
+  } else {
+    [0, 25, 50, 75, 100].forEach(val => {
+      const y = toYSoil(val);
+      svg += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#E5E0D5"/><text x="4" y="${y + 4}" font-size="11.5" fill="#3A7898">${val}%</text>`;
+    });
+  }
+
+  ds.xLabels.forEach(lb => {
+    svg += `<text x="${toX(lb.idx)}" y="${h - 6}" text-anchor="middle" font-size="11.5" fill="#787368">${lb.text}</text>`;
+  });
+
+  if (showSoil) {
+    svg += `<polyline fill="none" stroke="#8BB5CA" stroke-width="2.1" stroke-dasharray="5 4" points="${ds.oldSoil.map((v, i) => `${toX(i).toFixed(1)},${toYSoil(v).toFixed(1)}`).join(' ')}"/>`;
+    svg += `<polyline fill="none" stroke="#2C6D8E" stroke-width="2.8" stroke-linecap="round" points="${ds.curSoil.map((v, i) => `${toX(i).toFixed(1)},${toYSoil(v).toFixed(1)}`).join(' ')}"/>`;
+  }
+  if (showTemp) {
+    svg += `<polyline fill="none" stroke="#9A9488" stroke-width="2.1" stroke-dasharray="6 4" points="${ds.oldTemp.map((v, i) => `${toX(i).toFixed(1)},${toYTemp(v).toFixed(1)}`).join(' ')}"/>`;
+    svg += `<polyline fill="none" stroke="#2D523A" stroke-width="2.9" stroke-linecap="round" points="${ds.curTemp.map((v, i) => `${toX(i).toFixed(1)},${toYTemp(v).toFixed(1)}`).join(' ')}"/>`;
+  }
+  if (state.histVars.events) {
+    ds.events.forEach((ev, idx) => {
+      const x = toX(ev.idx);
+      const yAnchor = showTemp ? toYTemp(ds.curTemp[ev.idx]) : toYSoil(ds.curSoil[ev.idx]);
+      const y = Math.max(padT + 14, yAnchor - 10);
+      svg += `<polygon points="${x - 6.5},${y - 9} ${x + 6.5},${y - 9} ${x},${y}" fill="${idx === state.selectedHistRow ? '#98271D' : '#B83328'}" stroke="#FCFBF8" stroke-width="1.5"/>`;
+    });
+  }
+
+  const periodLabel = state.histRange === 'mensual'
+    ? HIST_MONTHS[state.histMonthIdx]
+    : state.histRange === 'diaria'
+    ? `${state.histDay} ${HIST_MONTHS_SHORT[state.histMonthIdx]}`
+    : 'Año completo (10 campañas)';
+
+  const periodNavHtml = state.histRange === 'anual'
+    ? `<span style="font-size:12px; color:#787368; font-weight:600;">${periodLabel}</span>`
+    : `<div style="display:inline-flex; align-items:center; gap:2px; background:#F4F1EA; border:1px solid #DDD7CA; border-radius:8px; padding:2px 3px;">
+         <button class="btn-secondary" style="border:none; background:transparent; cursor:pointer; min-width:34px; min-height:32px; font-size:15px; font-weight:800; color:#2A2925;" onclick="stepHistPeriod(-1)">&lsaquo;</button>
+         <span style="font-size:12px; font-weight:700; color:#2A2925; min-width:68px; text-align:center;">${periodLabel}</span>
+         <button class="btn-secondary" style="border:none; background:transparent; cursor:pointer; min-width:34px; min-height:32px; font-size:15px; font-weight:800; color:#2A2925;" onclick="stepHistPeriod(1)">&rsaquo;</button>
+       </div>`;
+
+  document.getElementById('histChartPanel').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:nowrap;">
+      <div style="display:flex; align-items:center; gap:8px; min-width:0;">
+        <span style="font-family:Georgia, serif; font-size:15.5px; font-weight:600; white-space:nowrap;">Inv. ${gh.id} · ${gh.crop}</span>
+        ${periodNavHtml}
+      </div>
+      <div class="seg-group" style="flex-shrink:0;">
+        <button class="seg-btn ${state.histRange === 'diaria' ? 'active' : ''}" style="min-height:34px; padding:0 10px; font-size:12px;" onclick="setHistRange('diaria')">Diaria</button>
+        <button class="seg-btn ${state.histRange === 'mensual' ? 'active' : ''}" style="min-height:34px; padding:0 10px; font-size:12px;" onclick="setHistRange('mensual')">Mensual</button>
+        <button class="seg-btn ${state.histRange === 'anual' ? 'active' : ''}" style="min-height:34px; padding:0 10px; font-size:12px;" onclick="setHistRange('anual')">Anual</button>
+      </div>
+    </div>
+    <div class="var-chip-row">
+      <button class="var-chip ${showTemp ? 'on' : ''}" id="chipTemp" onclick="toggleHistVar('temp')">${uiIcon(showTemp ? 'boxOn' : 'boxOff', 14)} <span>Temp (°C)</span></button>
+      <button class="var-chip ${showSoil ? 'on' : ''}" id="chipSoil" onclick="toggleHistVar('soil')">${uiIcon(showSoil ? 'boxOn' : 'boxOff', 14)} <span>Suelo (%)</span></button>
+      <button class="var-chip ${state.histVars.events ? 'on' : ''}" id="chipEvents" onclick="toggleHistVar('events')">${uiIcon(state.histVars.events ? 'boxOn' : 'boxOff', 14)} <span>Averías</span></button>
+    </div>
+    <svg width="100%" height="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="flex:1; background:#FCFBF8; border:1px solid #E5E0D5; border-radius:11px;">${svg}</svg>
+    <div style="display:flex; flex-wrap:wrap; gap:8px 14px; font-size:11.5px; color:#5C584F; font-weight:600;">
+      ${showTemp ? `<span><span style="color:#2D523A;">━━</span> Temp ${ds.labelA}</span><span><span style="color:#9A9488;">┅┅</span> Temp ${ds.labelB}</span>` : ''}
+      ${showSoil ? `<span><span style="color:#2C6D8E;">━━</span> Suelo ${ds.labelA}</span><span><span style="color:#8BB5CA;">┅┅</span> Suelo ${ds.labelB}</span>` : ''}
+      ${state.histVars.events ? `<span><span style="color:#B83328;">▼</span> Evento</span>` : ''}
+    </div>
+  `;
+
+  document.getElementById('histTablePanel').innerHTML = `
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+      <span style="font-family:Georgia, serif; font-size:16px; font-weight:600;">Registro</span>
+      <div class="seg-group">
+        <button class="seg-btn ${state.histRightTab === 'campana' ? 'active' : ''}" style="min-height:34px; padding:0 10px; font-size:12px;" onclick="state.histRightTab='campana'; renderHistoricos();">Campaña</button>
+        <button class="seg-btn ${state.histRightTab === 'acciones' ? 'active' : ''}" style="min-height:34px; padding:0 10px; font-size:12px;" onclick="state.histRightTab='acciones'; renderHistoricos();">Acciones (${state.actionLog.length})</button>
+      </div>
+    </div>
+    <div style="flex:1; overflow-y:auto;">
+      ${state.histRightTab === 'campana'
+        ? `<table class="hist-table">
+             <thead><tr><th>Fecha</th><th>Evento</th><th>Valor</th></tr></thead>
+             <tbody>${ds.events.map((ev, idx) => `<tr class="clickable ${idx === state.selectedHistRow ? 'selected' : ''}" onclick="state.selectedHistRow=${idx}; renderHistoricos();"><td>${ev.fecha}</td><td>${ev.evento}</td><td><b>${ev.valor}</b></td></tr>`).join('')}</tbody>
+           </table>`
+        : `<table class="hist-table">
+             <thead><tr><th>Hora</th><th>Inv.</th><th>Acción</th></tr></thead>
+             <tbody>${state.actionLog.map(act => `<tr><td><b>${act.time}</b></td><td>${act.gh}</td><td><div style="font-weight:700; color:#2A2925;">${act.title}</div><div style="font-size:11.5px; color:#787368;">${act.detail}</div></td></tr>`).join('')}</tbody>
+           </table>`
+      }
+    </div>
+    <button class="btn btn-secondary" style="width:100%;" onclick="showToast('Histórico exportado a CSV')">Exportar CSV</button>
+  `;
+}
+
+// ================= MODALS =================
+function triggerCriticalModal() {
+  if (state.scenario !== 'incidents') setScenario('incidents');
+  document.getElementById('modalAckBtn').disabled = false;
+  document.getElementById('modalAckBtn').textContent = 'Reconocer alarma';
+  document.getElementById('modalGoHeatBtn').disabled = true;
+  document.getElementById('modalGoHeatBtn').textContent = 'Ir a calefacción (tras reconocer)';
+  document.getElementById('modalCritical').classList.add('open');
+}
+function ackCriticalFromModal() {
+  ackAlarm(1);
+  document.getElementById('modalAckBtn').disabled = true;
+  document.getElementById('modalAckBtn').textContent = 'Reconocida';
+  document.getElementById('modalGoHeatBtn').disabled = false;
+  document.getElementById('modalGoHeatBtn').textContent = 'Ir a calefacción →';
+}
+function goToEmergencyFromModal() { closeModal('modalCritical'); navigateTo('emergencia'); }
+
+function handleRoleClick() {
+  if (state.isSupervisor) {
+    state.isSupervisor = false;
+    if (state.activeView === 'programacion') navigateTo('supervision');
+    else renderAll();
+    showToast('Sesión cerrada (modo Operario)');
+  } else { state.pendingRouteAfterPin = null; openPinModal(); }
+}
+function openPinModal() { state.pinBuffer = ''; document.getElementById('pinError').style.display = 'none'; renderPinDots(); document.getElementById('modalPin').classList.add('open'); }
+function renderPinDots() {
+  document.getElementById('pinDots').innerHTML = [0,1,2,3].map(i => `<span class="pin-dot ${i < state.pinBuffer.length ? 'filled' : ''}"></span>`).join('');
+  document.getElementById('pinEnterBtn').disabled = state.pinBuffer.length < 4;
+}
+function pressPin(d) { if (state.pinBuffer.length < 4) { state.pinBuffer += d; document.getElementById('pinError').style.display = 'none'; renderPinDots(); } }
+function backspacePin() { state.pinBuffer = state.pinBuffer.slice(0, -1); renderPinDots(); }
+function clearPin() { state.pinBuffer = ''; renderPinDots(); }
+function submitPin() {
+  if (state.pinBuffer === '0000') { document.getElementById('pinError').style.display = 'block'; state.pinBuffer = ''; renderPinDots(); return; }
+  state.isSupervisor = true; closeModal('modalPin');
+  const next = state.pendingRouteAfterPin; state.pendingRouteAfterPin = null;
+  if (next) navigateTo(next); else renderAll();
+  showToast('Acceso concedido: Rol Supervisor');
+}
+
+let confirmCb = null;
+function openConfirm(title, body, onOk, okLabel) {
+  document.getElementById('confirmTitle').textContent = title;
+  document.getElementById('confirmBody').innerHTML = body;
+  const b = document.getElementById('confirmOkBtn');
+  b.textContent = okLabel || 'Confirmar';
+  confirmCb = onOk;
+  b.onclick = () => { closeModal('modalConfirm'); if (confirmCb) confirmCb(); };
+  document.getElementById('modalConfirm').classList.add('open');
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('hmiToast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+const STEP_VAL_IDS = { humMin: 'valHumMin', aguaMm: 'valAguaMm', tempMinRiego: 'valTempMinRiego', tempObj: 'valTempObj', luzMax: 'valLuzMax' };
+let keypadState = { field: '', label: '', unit: '', min: 0, max: 100, buffer: '' };
+function openKeypadModal(field, label, unit, min, max) {
+  if (state.resolution === 'desktop') {
+    const span = document.getElementById(STEP_VAL_IDS[field]);
+    if (!span || span.style.display === 'none') return;
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.className = 'inline-num-input';
+    inp.value = String(state.progValues[field]);
+    inp.min = String(min);
+    inp.max = String(max);
+    span.style.display = 'none';
+    span.parentNode.insertBefore(inp, span.nextSibling);
+    inp.focus();
+    inp.select();
+    let done = false;
+    const finish = (commit) => {
+      if (done) return;
+      done = true;
+      if (commit) {
+        const val = Number(inp.value.trim());
+        if (inp.value.trim() !== '' && !Number.isNaN(val) && val >= min && val <= max) {
+          state.progValues[field] = Math.round(val);
+          state.progDirty = true;
+        } else {
+          showToast(`Fuera de rango: válido entre ${min} y ${max} ${unit}`);
+        }
+      }
+      if (inp.parentNode) inp.parentNode.removeChild(inp);
+      span.style.display = '';
+      syncProgInputs();
+    };
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); finish(true); }
+      else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+    });
+    inp.addEventListener('blur', () => finish(true));
+    return;
+  }
+  keypadState = { field, label, unit, min, max, buffer: String(state.progValues[field]) };
+  document.getElementById('keypadTitle').textContent = label;
+  document.getElementById('keypadRangeHint').textContent = `Rango válido: ${min}–${max} ${unit}`;
+  document.getElementById('keypadUnit').textContent = unit;
+  syncKeypadView();
+  document.getElementById('modalKeypad').classList.add('open');
+}
+function syncKeypadView() {
+  document.getElementById('keypadValueText').textContent = keypadState.buffer === '' ? '—' : keypadState.buffer;
+  const n = Number(keypadState.buffer);
+  const valid = keypadState.buffer !== '' && !Number.isNaN(n) && n >= keypadState.min && n <= keypadState.max;
+  const errEl = document.getElementById('keypadError');
+  if (keypadState.buffer !== '' && !valid) {
+    errEl.style.display = 'block';
+    errEl.textContent = `Consigna fuera de rango. Introduce un valor entre ${keypadState.min} y ${keypadState.max} ${keypadState.unit}.`;
+  } else {
+    errEl.style.display = 'none';
+  }
+  document.getElementById('keypadApplyBtn').disabled = !valid;
+}
+function pressKeypad(d) {
+  if (keypadState.buffer.length < 4) {
+    keypadState.buffer = (keypadState.buffer === '0' ? d : keypadState.buffer + d);
+    syncKeypadView();
+  }
+}
+function backspaceKeypad() { keypadState.buffer = keypadState.buffer.slice(0, -1); syncKeypadView(); }
+function clearKeypad() { keypadState.buffer = ''; syncKeypadView(); }
+function applyKeypadValue() {
+  const n = Number(keypadState.buffer);
+  if (n >= keypadState.min && n <= keypadState.max) {
+    state.progValues[keypadState.field] = n;
+    state.progDirty = true;
+    closeModal('modalKeypad');
+    syncProgInputs();
+  }
+}
+function openHelpModal() { document.getElementById('modalHelp').classList.add('open'); }
+
+function renderAll() {
+  renderTopChrome();
+  renderSupervision();
+  renderDetail();
+  renderAlarmas();
+  renderEmergencia();
+  renderProgramacion();
+  renderHistoricos();
+}
+
+buildScenarioData('incidents');
+renderAll();
+</script>
+</body>
+</html>
