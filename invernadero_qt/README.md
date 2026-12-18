@@ -5,7 +5,7 @@ Prototipo navegable en **Qt Quick (QML)** sin lógica de negocio ni conexión al
 ## Estructura del proyecto
 
 ```text
-entrega-4-actualizado/
+invernadero_qt/
 ├── CMakeLists.txt
 ├── README.md
 ├── src/
@@ -49,7 +49,7 @@ entrega-4-actualizado/
 
 ### Opción 1: Desde Qt Creator (recomendada en laboratorio)
 1. Abrir **Qt Creator**.
-2. Seleccionar **Archivo → Abrir archivo o proyecto...** y elegir `entrega-4-actualizado/CMakeLists.txt`.
+2. Seleccionar **Archivo → Abrir archivo o proyecto...** y elegir `invernadero_qt/CMakeLists.txt`.
 3. Elegir el kit **Desktop Qt 6.x** y pulsar **Configurar proyecto**.
 4. Pulsar **Ejecutar** (`Ctrl + R` / `Cmd + R`).
 
@@ -57,7 +57,7 @@ entrega-4-actualizado/
 ```powershell
 $env:PATH = "C:\Qt\6.12.0\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;C:\Qt\Tools\Ninja;C:\Qt\Tools\CMake_64\bin;" + $env:PATH
 
-qt-cmake.bat -S entrega-4-actualizado -B build -G Ninja
+qt-cmake.bat -S invernadero_qt -B build -G Ninja
 cmake --build build
 .\build\appInvernaderoPrototipo.exe
 ```

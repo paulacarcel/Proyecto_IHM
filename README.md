@@ -2,16 +2,15 @@
 
 Repositorio del grupo (**Paula Cárcel, Daniel González, Pau Renau y Ángela Sal**) para la asignatura *Interfaz Humano-Máquina (IHM)* – DSIC, UPV.
 
-## Contenido del repositorio (Entrega 4)
+## Contenido del repositorio
 
-- **`entrega-4-actualizado/`**: prototipo navegable definitivo en **Qt 6 Quick (QML)** sin lógica de negocio ni conexión al simulador (28 ficheros, 24 de ellos `.qml`). Replica fielmente el rediseño **Sinóptico Botánico + Rangos de Precisión** validado tras la evaluación con usuarios.
-- **`prototipoFinal.html`**: maqueta interactiva HTML/CSS/JS del rediseño final utilizada como referencia visual antes del traslado a Qt Quick.
-- **`entrega-4.zip`**: primera versión del prototipo navegable en Qt Quick previa a la incorporación completa del rediseño.
+- **`invernadero_qt/`**: aplicación en **Qt 6 Quick (QML)** (28 ficheros, 24 de ellos `.qml`). En la **Entrega 4** (etiqueta `entrega-4`) contiene el prototipo navegable sin lógica de negocio fiel al rediseño **Sinóptico Botánico + Rangos de Precisión**, y servirá de base directa para conectar el simulador en C++ en la Entrega 5.
+- **`prototipoFinal.html`**: maqueta interactiva HTML/CSS/JS del rediseño final utilizada como referencia visual tras la evaluación con usuarios.
 
-## Estructura de `entrega-4-actualizado/`
+## Estructura de `invernadero_qt/`
 
 ```text
-entrega-4-actualizado/
+invernadero_qt/
 ├── CMakeLists.txt
 ├── README.md
 ├── src/
@@ -55,7 +54,7 @@ entrega-4-actualizado/
 
 ### Opción 1: Desde Qt Creator (recomendada en laboratorio)
 1. Abrir **Qt Creator**.
-2. Seleccionar **Archivo → Abrir archivo o proyecto...** y elegir `entrega-4-actualizado/CMakeLists.txt`.
+2. Seleccionar **Archivo → Abrir archivo o proyecto...** y elegir `invernadero_qt/CMakeLists.txt`.
 3. Elegir el kit **Desktop Qt 6.x (MinGW 64-bit)** y pulsar **Configurar proyecto**.
 4. Pulsar **Ejecutar** (`Ctrl + R` / `Cmd + R`).
 
@@ -63,14 +62,14 @@ entrega-4-actualizado/
 ```powershell
 $env:PATH = "C:\Qt\6.12.0\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;C:\Qt\Tools\Ninja;C:\Qt\Tools\CMake_64\bin;" + $env:PATH
 
-qt-cmake.bat -S entrega-4-actualizado -B build -G Ninja
+qt-cmake.bat -S invernadero_qt -B build -G Ninja
 cmake --build build
 .\build\appInvernaderoPrototipo.exe
 ```
 
 ### Opción 3: Desde terminal en macOS (con Qt 6 vía Homebrew)
 ```bash
-QT_QUICK_CONTROLS_STYLE=Basic qml entrega-4-actualizado/qml/Main.qml
+QT_QUICK_CONTROLS_STYLE=Basic qml invernadero_qt/qml/Main.qml
 ```
 
 ## Cómo probar la navegación del prototipo (Entrega 4)
