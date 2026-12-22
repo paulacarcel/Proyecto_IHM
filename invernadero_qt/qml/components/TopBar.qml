@@ -13,6 +13,8 @@ Item {
     property string childCrumb: ""
     property int critCount: 1
     property int warnCount: 2
+    property real extTemp: 9.0
+    property int extHum: 70
 
     signal parentCrumbClicked()
     signal alertPillClicked()
@@ -104,7 +106,7 @@ Item {
                     }
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: "Ext. 9 °C · 70 % HR"
+                        text: "Ext. " + Math.round(root.extTemp) + " °C · " + root.extHum + " % HR"
                         font.pixelSize: 12
                         font.bold: true
                         color: theme.textMedium

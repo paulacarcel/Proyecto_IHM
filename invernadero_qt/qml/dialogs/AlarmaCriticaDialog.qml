@@ -12,9 +12,31 @@ Item {
 
     property bool opened: false
     property bool acknowledged: false
+    property int alarmId: 1
+    property string alarmTitle: "ALARMA CRÍTICA · HELADA"
+    property string alarmSubtitle: "Invernadero 2 (Lechuga) · Aviso sonoro persistente"
+    property string alarmCause: "Temperatura interior (<b>1,8 °C</b>) bajo el mínimo seguro (5,0 °C)."
+    property string alarmRisk: "Pérdida de cosecha por helada."
+    property string alarmAction: "Reconocer la alarma y activar la calefacción de emergencia."
+    property bool isFrost: true
 
-    signal alarmAcknowledged()
-    signal goToHeating()
+    signal alarmAcknowledged(int alarmId)
+    signal goToPrimaryAction(int alarmId, bool isFrost)
+
+    function openWith(alarm) {
+        if (alarm) {
+            alarmId = alarm.id !== undefined ? alarm.id : 1
+            alarmTitle = "ALARMA CRÍTICA · " + (alarm.title ? String(alarm.title).toUpperCase() : "INCIDENCIA")
+            alarmSubtitle = "Invernadero " + (alarm.ghId || 2) + " (" + (alarm.crop || "") + ") · " + (alarm.time || "") + " · Aviso sonoro persistente"
+            alarmCause = alarm.cause || ""
+            alarmRisk = alarm.risk || ""
+            alarmAction = alarm.action || ""
+            isFrost = String(alarm.faultKey || "").indexOf("frost") === 0
+        }
+        acknowledged = false
+        opened = true
+        forceActiveFocus()
+    }
 
     function open() {
         acknowledged = false
@@ -54,8 +76,8 @@ Item {
                 Column {
                     Layout.fillWidth: true
                     spacing: 2
-                    Text { text: "ALARMA CRÍTICA · HELADA"; font.pixelSize: 18; font.bold: true; color: theme.critText }
-                    Text { text: "Invernadero 2 (Lechuga) · 04:12 · Aviso sonoro persistente"; font.pixelSize: 13; font.bold: true; color: "#6B665C" }
+                    Text { text: root.alarmTitle; font.pixelSize: 17; font.bold: true; color: theme.critText; width: parent.width; elide: Text.ElideRight }
+                    Text { text: root.alarmSubtitle; font.pixelSize: 12; font.bold: true; color: "#6B665C"; width: parent.width; elide: Text.ElideRight }
                 }
             }
 
@@ -63,7 +85,7 @@ Item {
                 Layout.fillWidth: true; Layout.preferredHeight: c1.implicitHeight + 18; radius: 10; color: theme.cardSoft
                 Column { id: c1; anchors.fill: parent; anchors.margins: 10; spacing: 2
                     Text { text: "CAUSA"; font.pixelSize: 11; font.bold: true; color: theme.textMuted }
-                    Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: theme.textPrimary; textFormat: Text.RichText; text: "Temperatura interior (<b>1,8 °C</b>) bajo el mínimo seguro (5,0 °C)." }
+                    Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: theme.textPrimary; textFormat: Text.RichText; text: root.alarmCause }
                 }
             }
 
@@ -71,7 +93,7 @@ Item {
                 Layout.fillWidth: true; Layout.preferredHeight: c2.implicitHeight + 18; radius: 10; color: theme.cardSoft
                 Column { id: c2; anchors.fill: parent; anchors.margins: 10; spacing: 2
                     Text { text: "RIESGO"; font.pixelSize: 11; font.bold: true; color: theme.textMuted }
-                    Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: theme.textPrimary; text: "Pérdida de cosecha por helada." }
+                    Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: theme.textPrimary; text: root.alarmRisk }
                 }
             }
 
@@ -79,7 +101,7 @@ Item {
                 Layout.fillWidth: true; Layout.preferredHeight: c3.implicitHeight + 18; radius: 10; color: theme.critBannerBg
                 Column { id: c3; anchors.fill: parent; anchors.margins: 10; spacing: 2
                     Text { text: "ACCIÓN RECOMENDADA"; font.pixelSize: 11; font.bold: true; color: theme.critText }
-                    Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: theme.textPrimary; text: "Reconocer la alarma y activar la calefacción de emergencia." }
+                    Text { width: parent.width; wrapMode: Text.WordWrap; font.pixelSize: 13; color: theme.textPrimary; text: root.alarmAction }
                 }
             }
 
@@ -96,7 +118,7 @@ Item {
                         anchors.fill: parent
                         enabled: !root.acknowledged
                         cursorShape: !root.acknowledged ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        onClicked: { root.acknowledged = true; root.alarmAcknowledged() }
+                        onClicked: { root.acknowledged = true; root.alarmAcknowledged(root.alarmId) }
                     }
                 }
 
@@ -106,14 +128,16 @@ Item {
                     color: theme.critRed
                     Text {
                         anchors.centerIn: parent
-                        text: root.acknowledged ? "Ir a calefacción →" : "Ir a calefacción (tras reconocer)"
-                        font.pixelSize: 14; font.bold: true; color: "#FFFFFF"
+                        text: root.acknowledged
+                              ? (root.isFrost ? "Ir a calefacción →" : "Ver detalle alarma →")
+                              : (root.isFrost ? "Ir a calefacción (tras reconocer)" : "Ver alarma (tras reconocer)")
+                        font.pixelSize: 13; font.bold: true; color: "#FFFFFF"
                     }
                     MouseArea {
                         anchors.fill: parent
                         enabled: root.acknowledged
                         cursorShape: root.acknowledged ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        onClicked: { root.close(); root.goToHeating() }
+                        onClicked: { root.close(); root.goToPrimaryAction(root.alarmId, root.isFrost) }
                     }
                 }
             }

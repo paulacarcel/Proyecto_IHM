@@ -20,7 +20,7 @@ Item {
     property int histGhId: 2
     property var actionLog: []
 
-    signal exportRequested()
+    signal exportRequested(int ghId, string ghName, string campA, string campB, string range, var events)
 
     readonly property var campaigns: [
         { key: "25-26", label: "2025/26", tempShift: 0.0, soilShift: 0 },
@@ -608,7 +608,14 @@ Item {
                         MouseArea {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
-                            onClicked: root.exportRequested()
+                            onClicked: root.exportRequested(
+                                root.histGhId,
+                                root.ghTitleText,
+                                root.dataset.campALabel,
+                                root.dataset.campBLabel,
+                                root.histRange,
+                                root.dataset.events
+                            )
                         }
                     }
                 }

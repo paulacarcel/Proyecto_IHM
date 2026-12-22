@@ -1,12 +1,12 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(InvernaderoPrototipo VERSION 0.4 LANGUAGES CXX)
+project(InvernaderoPrototipo VERSION 0.5 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick QuickControls2)
-find_package(Qt6 QUIET COMPONENTS Svg)
+find_package(Qt6 QUIET COMPONENTS Svg Multimedia)
 
 qt_standard_project_setup(REQUIRES 6.5)
 qt_policy(SET QTP0001 NEW)
@@ -14,6 +14,14 @@ qt_policy(SET QTP0004 NEW)
 
 qt_add_executable(appInvernaderoPrototipo
     src/main.cpp
+    src/GreenhouseSimulator.h
+    src/GreenhouseSimulator.cpp
+    src/HistoryStorage.h
+    src/HistoryStorage.cpp
+    src/AlarmAudio.h
+    src/AlarmAudio.cpp
+    src/GreenhouseController.h
+    src/GreenhouseController.cpp
 )
 
 qt_add_qml_module(appInvernaderoPrototipo
@@ -52,6 +60,11 @@ target_link_libraries(appInvernaderoPrototipo
 
 if (TARGET Qt6::Svg)
     target_link_libraries(appInvernaderoPrototipo PRIVATE Qt6::Svg)
+endif()
+
+if (TARGET Qt6::Multimedia)
+    target_link_libraries(appInvernaderoPrototipo PRIVATE Qt6::Multimedia)
+    target_compile_definitions(appInvernaderoPrototipo PRIVATE HAVE_QT_MULTIMEDIA)
 endif()
 
 include(GNUInstallDirs)

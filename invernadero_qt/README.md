@@ -1,6 +1,6 @@
-# Invernadero Automatizado – Prototipo Navegable (Entrega 4)
+# Invernadero Automatizado – Aplicación Qt Quick + C++ (Entrega 5)
 
-Prototipo navegable en **Qt Quick (QML)** sin lógica de negocio ni conexión al simulador, desarrollado para la **Entrega 4** de la asignatura *Interfaz Humano-Máquina (IHM)* – Tema A. Replica el rediseño visual **Sinóptico Botánico + Rangos de Precisión (Dieter Rams)** validado tras la evaluación con usuarios.
+Aplicación completa de supervisión y control para el proyecto de **IHM (Tema A)** en **Qt 6 Quick (QML)** con lógica real en **C++**, simulador autónomo, persistencia en **JSON**, exportación real a **CSV**, autenticación de supervisor por PIN (**`1234`**) y aviso sonoro en alarmas críticas.
 
 ## Estructura del proyecto
 
@@ -9,69 +9,62 @@ invernadero_qt/
 ├── CMakeLists.txt
 ├── README.md
 ├── src/
-│   └── main.cpp
+│   ├── main.cpp                   # Arranque QGuiApplication, estilo Basic y enlace C++/QML
+│   ├── GreenhouseSimulator.h/.cpp # Simulador independiente (física y 4 fallos provocables)
+│   ├── HistoryStorage.h/.cpp      # Persistencia JSON y exportación real a CSV (UTF-8)
+│   ├── AlarmAudio.h/.cpp          # Aviso sonoro sintetizado (Qt6::Multimedia + fallback)
+│   └── GreenhouseController.h/.cpp# Controlador expuesto a QML como `backend` (ISA-18.2)
 └── qml/
     ├── Main.qml
-    ├── components/
-    │   ├── Theme.qml
-    │   ├── SvgIcon.qml
-    │   ├── RoofSchematic.qml
-    │   ├── PrecisionRangeBar.qml
-    │   ├── StyledComboBox.qml
-    │   ├── StepperControl.qml
-    │   ├── NavigationRail.qml
-    │   ├── TopBar.qml
-    │   ├── GreenhouseCard.qml
-    │   └── ChartCanvas.qml
-    ├── views/
-    │   ├── SupervisionView.qml
-    │   ├── DetalleView.qml
-    │   ├── AlarmasView.qml
-    │   ├── ControlCalefaccionView.qml
-    │   ├── ProgramacionView.qml
-    │   └── HistoricosView.qml
-    └── dialogs/
-        ├── AlarmaCriticaDialog.qml
-        ├── AccesoSupervisorDialog.qml
-        ├── ActuatorControlDialog.qml
-        ├── CambioBruscoDialog.qml
-        ├── ConfirmActionDialog.qml
-        ├── KeypadDialog.qml
-        └── HelpDialog.qml
+    ├── components/                # 10 componentes reutilizables (sinóptico, barras, Canvas)
+    ├── views/                     # 6 vistas (Supervisión N1/N2, Alarmas, Emergencia, Ajustes, Históricos)
+    └── dialogs/                   # 7 diálogos modales (Helada/crítica, PIN, actuadores, ayuda, etc.)
 ```
 
 ## Requisitos previos
 
-- **Qt 6** (`Qt6::Quick`, `Qt6::QuickControls2` y `Qt6::Svg` si está instalado, compatible con Qt 6.5–6.12).
-- **CMake** (≥ 3.16), **Ninja** (o Make) y compilador **C++17** (MinGW/MSVC en Windows o Clang en macOS), o bien **Qt Creator**.
+- **Qt 6** (`Qt6::Quick`, `Qt6::QuickControls2`; opcionales `Qt6::Svg` y `Qt6::Multimedia`). Probado con Qt 6.12.1.
+- **CMake** (≥ 3.16), **Ninja** (o Make) y compilador **C++17**, o **Qt Creator**.
 
 ## Cómo compilar y ejecutar
 
-### Opción 1: Desde Qt Creator (recomendada en laboratorio)
+### Desde Qt Creator (recomendado en laboratorio)
 1. Abrir **Qt Creator**.
-2. Seleccionar **Archivo → Abrir archivo o proyecto...** y elegir `invernadero_qt/CMakeLists.txt`.
-3. Elegir el kit **Desktop Qt 6.x** y pulsar **Configurar proyecto**.
+2. Seleccionar **Archivo → Abrir archivo o proyecto...** y elegir `CMakeLists.txt`.
+3. Seleccionar el kit **Desktop Qt 6.x** y pulsar **Configurar proyecto**.
 4. Pulsar **Ejecutar** (`Ctrl + R` / `Cmd + R`).
 
-### Opción 2: Desde terminal (Windows PowerShell)
+### Desde terminal (Windows PowerShell)
 ```powershell
-$env:PATH = "C:\Qt\6.12.0\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;C:\Qt\Tools\Ninja;C:\Qt\Tools\CMake_64\bin;" + $env:PATH
-
-qt-cmake.bat -S invernadero_qt -B build -G Ninja
+qt-cmake.bat -S . -B build -G Ninja
 cmake --build build
 .\build\appInvernaderoPrototipo.exe
 ```
 
-### Opción 3: Desde terminal en macOS (con Qt 6 vía Homebrew)
+### Desde terminal en macOS (con `qmake`, sin instalar CMake)
 ```bash
-QT_QUICK_CONTROLS_STYLE=Basic qml qml/Main.qml
+mkdir -p build && cd build
+/opt/homebrew/bin/qmake ../InvernaderoPrototipo.pro
+make -j4
+./appInvernaderoPrototipo.app/Contents/MacOS/appInvernaderoPrototipo
 ```
 
-## Cómo probar la navegación del prototipo (Entrega 4)
+### Desde terminal en macOS (con CMake y Homebrew)
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_PREFIX_PATH="$(brew --prefix qt)"
+cmake --build build
+./build/appInvernaderoPrototipo
+```
 
-- **Barra de pruebas superior:** alterna entre **Panel 1024×600** (caseta táctil) y **Escritorio 1920×1080** (escalado 16:9 proporcional en oficina), entre los escenarios simulados **Normal**, **Incidencias** y **Sensor sin datos**, y el botón **Simular Helada**.
-- **Barra lateral izquierda (88 px):** arriba muestra el **ROL (`Operario` / `Supervisor`)**; en el centro las 4 vistas (**Supervisión**, **Alarmas**, **Ajustes** e **Históricos**); abajo el botón **Ayuda (`?`)** con la guía visual de colores y protocolo de helada.
-- **Supervisión (Nivel 1 y Nivel 2):** tarjetas sinópticas con cubierta arquitectónica (`Techo cerrado`, `Alerta térmica`, `Ventana 100% abierta`), SVG botánico del cultivo y barras graduadas Dieter Rams de temperatura y humedad del suelo. Al tocar una tarjeta se abre `DetalleView` con pestañas **Sensores** (2×2 pastel) y **Actuadores** (3×2 tarjetas clicables que abren `ActuatorControlDialog` con confirmación al pasar a Manual en morado).
-- **Alarmas y emergencia:** listado con franja lateral de prioridad (`Todas`, `Críticas`, `Avisos previos`, `Normales`), detalle con `CAUSA`, `RIESGO`, `ACCIÓN` y `CÓMO SE SOLUCIONÓ`, más `ControlCalefaccionView` con gráfica verde/rosado y umbral `5 °C`.
-- **Programación (Ajustes):** protegida por PIN (`0000` simula error, cualquier otro PIN de 4 dígitos accede). Pestañas **Riego** y **Clima y sombreo**, `− / +` con teclado numérico táctil (`KeypadDialog`) en Panel y edición directa con teclado físico en Escritorio, temporada en verde pino traslúcido y confirmación ante cambio brusco `Δ ≥ 10 °C`.
-- **Históricos (10 años vista):** comparativa de dos campañas (`2025/26`–`2015/16`) por invernadero, granularidad **Diaria / Mensual / Anual**, conmutadores planos `Temp (°C)`, `Suelo (%)`, `Averías`, y tabla **Registro** con pestañas `Campaña | Acciones`.
+## Funcionalidades implementadas (Entrega 5)
+
+- **PIN de Supervisor:** **`1234`** (cualquier otro PIN muestra error sin desbloquear *Ajustes*).
+- **Persistencia en JSON:** se guarda automáticamente al cerrar alarmas, registrar acciones, modificar consignas o tomar muestras en `invernadero_state.json` dentro del directorio `AppDataLocation` de la aplicación (`UPV_IHM/InvernaderoAutomatizado`). Al reabrir la app se recupera todo el estado.
+- **Exportación real a CSV:** el botón **Exportar CSV** de *Históricos* genera un fichero UTF-8 con BOM (`historico_inv<N>_<fecha>.csv`) en la carpeta `Documentos` del usuario.
+- **Aviso sonoro en alarmas críticas:** se reproduce un tono doble repetitivo al saltar una alarma crítica no reconocida y se silencia automáticamente al pulsar **Reconocer** (o con el botón `Audio ON / Silencio` de la barra superior).
+- **Simulador de los 4 fallos (barra superior `Entrega 5`):**
+  - **Normal:** restablece el simulador y devuelve todos los actuadores a *Automático*.
+  - **Helada:** baja Invernadero 2 a `1,8 °C`, dispara alarma crítica bloqueante y habilita *Calefacción de emergencia* (no permite cerrar la emergencia hasta superar `5,0 °C`).
+  - **Bomba:** provoca avería en la bomba de Invernadero 1, detiene el bombeo y bloquea el riego manual hasta despejar el fallo.
+  - **Sin datos:** desconecta la sonda térmica de Invernadero 3 (`--,-°`) y congela sus lazos automáticos por seguridad.
+  - **Corte agua:** corta el suministro general de la finca y apaga bombas y válvulas para evitar trabajo en seco.

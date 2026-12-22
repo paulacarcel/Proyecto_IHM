@@ -4,78 +4,70 @@ Repositorio del grupo (**Paula Cárcel, Daniel González, Pau Renau y Ángela Sa
 
 ## Contenido del repositorio
 
-- **`invernadero_qt/`**: aplicación en **Qt 6 Quick (QML)** (28 ficheros, 24 de ellos `.qml`). En la **Entrega 4** (etiqueta `entrega-4`) contiene el prototipo navegable sin lógica de negocio fiel al rediseño **Sinóptico Botánico + Rangos de Precisión**, y servirá de base directa para conectar el simulador en C++ en la Entrega 5.
-- **`prototipoFinal.html`**: maqueta interactiva HTML/CSS/JS del rediseño final utilizada como referencia visual tras la evaluación con usuarios.
+- **`invernadero_qt/`**: aplicación completa en **Qt 6 Quick (QML) + C++** con simulador autónomo, lógica de control y alarmas (ISA-18.2), persistencia en **JSON**, exportación real a **CSV**, autenticación de supervisor (**PIN `1234`**) y aviso sonoro en alarmas críticas. *(La versión de la Entrega 4 se conserva congelada en la etiqueta Git `entrega-4`.)*
+- **`prototipoFinal.html`**: maqueta interactiva HTML/CSS/JS del rediseño visual validado tras la evaluación con usuarios.
 
 ## Estructura de `invernadero_qt/`
 
 ```text
 invernadero_qt/
-├── CMakeLists.txt
+├── CMakeLists.txt                 # Proyecto CMake (Qt Creator / laboratorio)
+├── InvernaderoPrototipo.pro       # Proyecto qmake (compilación rápida en macOS)
+├── qml.qrc                        # Recursos QML para compilación con qmake
 ├── README.md
 ├── src/
-│   └── main.cpp
+│   ├── main.cpp                   # Arranque QGuiApplication, estilo Basic y enlace C++/QML
+│   ├── GreenhouseSimulator.h/.cpp # Simulador independiente (física y 4 fallos provocables)
+│   ├── HistoryStorage.h/.cpp      # Persistencia JSON y exportación real a CSV (UTF-8)
+│   ├── AlarmAudio.h/.cpp          # Aviso sonoro sintetizado (Qt6::Multimedia + fallback)
+│   └── GreenhouseController.h/.cpp# Controlador expuesto a QML como `backend` (ISA-18.2)
 └── qml/
     ├── Main.qml
-    ├── components/
-    │   ├── Theme.qml
-    │   ├── SvgIcon.qml
-    │   ├── RoofSchematic.qml
-    │   ├── PrecisionRangeBar.qml
-    │   ├── StyledComboBox.qml
-    │   ├── StepperControl.qml
-    │   ├── NavigationRail.qml
-    │   ├── TopBar.qml
-    │   ├── GreenhouseCard.qml
-    │   └── ChartCanvas.qml
-    ├── views/
-    │   ├── SupervisionView.qml
-    │   ├── DetalleView.qml
-    │   ├── AlarmasView.qml
-    │   ├── ControlCalefaccionView.qml
-    │   ├── ProgramacionView.qml
-    │   └── HistoricosView.qml
-    └── dialogs/
-        ├── AlarmaCriticaDialog.qml
-        ├── AccesoSupervisorDialog.qml
-        ├── ActuatorControlDialog.qml
-        ├── CambioBruscoDialog.qml
-        ├── ConfirmActionDialog.qml
-        ├── KeypadDialog.qml
-        └── HelpDialog.qml
+    ├── components/                # 10 componentes reutilizables (sinóptico, barras, Canvas)
+    ├── views/                     # 6 vistas (Supervisión N1/N2, Alarmas, Emergencia, Ajustes, Históricos)
+    └── dialogs/                   # 7 diálogos modales (Crítica, PIN, actuadores, ayuda, etc.)
 ```
 
 ## Requisitos previos
 
-- **Qt 6** (`Qt6::Quick`, `Qt6::QuickControls2` y `Qt6::Svg` si está disponible; probado con Qt 6.12.0 MinGW 64-bit y Qt 6.12.1).
-- **CMake** (≥ 3.16), **Ninja** (o Make) y compilador **C++17** (MinGW/MSVC en Windows o Clang en macOS), o bien **Qt Creator**.
+- **Qt 6** (`Qt6::Quick`, `Qt6::QuickControls2`; opcionales `Qt6::Svg` y `Qt6::Multimedia`). Probado con Qt 6.12.0 / 6.12.1.
+- **CMake** (≥ 3.16) + **Ninja** o **Qt Creator** (o bien **`qmake`** en macOS).
 
-## Cómo compilar y ejecutar en el laboratorio
+## Cómo compilar y ejecutar
 
 ### Opción 1: Desde Qt Creator (recomendada en laboratorio)
 1. Abrir **Qt Creator**.
 2. Seleccionar **Archivo → Abrir archivo o proyecto...** y elegir `invernadero_qt/CMakeLists.txt`.
-3. Elegir el kit **Desktop Qt 6.x (MinGW 64-bit)** y pulsar **Configurar proyecto**.
+3. Elegir el kit **Desktop Qt 6.x** y pulsar **Configurar proyecto**.
 4. Pulsar **Ejecutar** (`Ctrl + R` / `Cmd + R`).
 
-### Opción 2: Desde terminal (Windows PowerShell)
+### Opción 2: Desde terminal en Windows (PowerShell)
 ```powershell
-$env:PATH = "C:\Qt\6.12.0\mingw_64\bin;C:\Qt\Tools\mingw1310_64\bin;C:\Qt\Tools\Ninja;C:\Qt\Tools\CMake_64\bin;" + $env:PATH
-
 qt-cmake.bat -S invernadero_qt -B build -G Ninja
 cmake --build build
 .\build\appInvernaderoPrototipo.exe
 ```
 
-### Opción 3: Desde terminal en macOS (con Qt 6 vía Homebrew)
+### Opción 3: Desde terminal en macOS (con `qmake`, sin instalar CMake)
 ```bash
-QT_QUICK_CONTROLS_STYLE=Basic qml invernadero_qt/qml/Main.qml
+cd invernadero_qt
+mkdir -p build && cd build
+/opt/homebrew/bin/qmake ../InvernaderoPrototipo.pro
+make -j4
+./appInvernaderoPrototipo.app/Contents/MacOS/appInvernaderoPrototipo
 ```
 
-## Cómo probar la navegación del prototipo (Entrega 4)
+### Opción 4: Desde terminal en macOS (con CMake y Homebrew)
+```bash
+cmake -S invernadero_qt -B build -G Ninja -DCMAKE_PREFIX_PATH="$(brew --prefix qt)"
+cmake --build build
+./build/appInvernaderoPrototipo
+```
 
-- **Barra superior de pruebas (`Entrega 4`):** alterna entre **Panel 1024×600** (caseta táctil) y **Escritorio 1920×1080** (escalado proporcional 16:9), cambia entre escenarios (**Normal**, **Incidencias** y **Sensor sin datos**) y permite abrir el modal bloqueante con **Simular Helada**.
-- **Supervisión (Nivel 1 y Nivel 2):** tarjetas sinópticas con cubierta arquitectónica, icono botánico del cultivo y barras graduadas de rango óptimo. Al pulsar una tarjeta se abre `DetalleView` (pestañas **Sensores** y **Actuadores**, con diálogo de control manual y riego extraordinario).
-- **Alarmas y calefacción de emergencia:** listado priorizado con filtros, detalle con tarjeta *Cómo se solucionó* en incidencias cerradas y acceso a `ControlCalefaccionView` sin contraseña cuando hay alarma crítica activa.
-- **Programación (Ajustes):** acceso protegido por PIN (`0000` muestra error; cualquier otro PIN de 4 dígitos entra como *Supervisor*), controles `− / +` con `KeypadDialog` en Panel y edición directa en Escritorio, temporada en verde traslúcido, riego manual extraordinario y `CambioBruscoDialog` ante variaciones `≥ 10 °C`.
-- **Históricos y tendencias (10 años vista):** doble selector de campañas (`2025/26`–`2015/16`), granularidad **Diaria / Mensual / Anual**, comparativa de temperatura y humedad del suelo, y tabla de registro con pestañas `Campaña | Acciones`.
+## Cómo probar las funciones principales (Entrega 5)
+
+- **PIN de Supervisor:** **`1234`** (cualquier otro PIN muestra error sin desbloquear *Ajustes*).
+- **Persistencia JSON:** se guarda automáticamente en `invernadero_state.json` (`AppDataLocation`: `UPV_IHM/InvernaderoAutomatizado`). Al reabrir la app se recuperan alarmas, acciones, consignas y muestras.
+- **Exportación real a CSV:** el botón **Exportar CSV** de *Históricos* crea un archivo UTF-8 con BOM (`historico_inv<N>_<fecha>.csv`) en la carpeta `Documentos`.
+- **Aviso sonoro:** tono doble en bucle al saltar una alarma crítica sin reconocer; se silencia al pulsar **Reconocer** o con **Audio ON / Silencio**.
+- **Barra de fallos (`Entrega 5`):** `Normal` (restablece todo), `Helada` (Inv. 2 a `1,8 °C`), `Bomba` (avería en Inv. 1 y bloqueo de riego), `Sin datos` (Inv. 3 muestra `--,-°` y congela lazo automático) y `Corte agua` (detiene suministro en toda la finca).

@@ -14,6 +14,7 @@ Item {
     property string pinBuffer: ""
     property bool errorVisible: false
     property bool isDesktopMode: false
+    property var pinValidator: null
 
     signal authenticated()
 
@@ -37,7 +38,13 @@ Item {
         }
     }
     function submitPin() {
-        if (pinBuffer.length !== 4 || pinBuffer === "0000") {
+        var ok = false
+        if (pinValidator) {
+            ok = pinValidator(pinBuffer)
+        } else {
+            ok = (pinBuffer === "1234")
+        }
+        if (!ok) {
             errorVisible = true
             pinBuffer = ""
             return
@@ -117,7 +124,7 @@ Item {
             Text {
                 visible: root.errorVisible
                 Layout.fillWidth: true
-                text: "PIN incorrecto (0000 simula error). Inténtalo de nuevo."
+                text: "PIN incorrecto. Inténtalo de nuevo."
                 font.pixelSize: 13; font.bold: true; color: theme.critText
             }
 
@@ -159,8 +166,8 @@ Item {
 
             Text {
                 Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-                text: "Demo: cualquier PIN de 4 dígitos accede; <b>0000</b> muestra error."
+                horizontalAlignment: Text.AlignHCenters
+                text: "El pin correcto es: <b>1234</b>, para el resto muestra error."
                 textFormat: Text.RichText
                 font.pixelSize: 12; color: theme.textMuted
             }

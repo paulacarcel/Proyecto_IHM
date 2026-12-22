@@ -1,0 +1,28 @@
+<RCC>
+    <qresource prefix="/">
+        <file>qml/Main.qml</file>
+        <file>qml/components/Theme.qml</file>
+        <file>qml/components/SvgIcon.qml</file>
+        <file>qml/components/RoofSchematic.qml</file>
+        <file>qml/components/PrecisionRangeBar.qml</file>
+        <file>qml/components/StyledComboBox.qml</file>
+        <file>qml/components/StepperControl.qml</file>
+        <file>qml/components/NavigationRail.qml</file>
+        <file>qml/components/TopBar.qml</file>
+        <file>qml/components/GreenhouseCard.qml</file>
+        <file>qml/components/ChartCanvas.qml</file>
+        <file>qml/views/SupervisionView.qml</file>
+        <file>qml/views/DetalleView.qml</file>
+        <file>qml/views/AlarmasView.qml</file>
+        <file>qml/views/ControlCalefaccionView.qml</file>
+        <file>qml/views/ProgramacionView.qml</file>
+        <file>qml/views/HistoricosView.qml</file>
+        <file>qml/dialogs/AlarmaCriticaDialog.qml</file>
+        <file>qml/dialogs/AccesoSupervisorDialog.qml</file>
+        <file>qml/dialogs/ActuatorControlDialog.qml</file>
+        <file>qml/dialogs/CambioBruscoDialog.qml</file>
+        <file>qml/dialogs/ConfirmActionDialog.qml</file>
+        <file>qml/dialogs/KeypadDialog.qml</file>
+        <file>qml/dialogs/HelpDialog.qml</file>
+    </qresource>
+</RCC>
