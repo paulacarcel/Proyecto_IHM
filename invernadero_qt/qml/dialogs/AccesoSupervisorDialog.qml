@@ -135,7 +135,7 @@ Item {
                 rowSpacing: 8
 
                 Repeater {
-                    model: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "Borrar 1", "0", "Limpiar"]
+                    model: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "Borrar", "0", "Limpiar"]
                     delegate: Rectangle {
                         required property string modelData
                         Layout.fillWidth: true
@@ -155,7 +155,7 @@ Item {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
-                                if (modelData === "Borrar 1") root.backspace()
+                                if (modelData === "Borrar") root.backspace()
                                 else if (modelData === "Limpiar") { root.pinBuffer = ""; root.errorVisible = false }
                                 else root.pressDigit(modelData)
                             }

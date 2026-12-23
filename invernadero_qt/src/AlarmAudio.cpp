@@ -21,12 +21,18 @@ AlarmAudio::AlarmAudio(QObject *parent)
 #ifdef HAVE_QT_MULTIMEDIA
     if (!m_wavPath.isEmpty() && QFile::exists(m_wavPath)) {
         m_effect = new QSoundEffect(this);
+        m_effect->setLoopCount(QSoundEffect::Infinite);
+        m_effect->setVolume(0.85f);
+        connect(m_effect, &QSoundEffect::statusChanged, this, [this]() {
+            if (m_active && !m_muted && m_effect->status() == QSoundEffect::Ready && !m_effect->isPlaying()) {
+                m_effect->play();
+            }
+        });
         m_effect->setSource(QUrl::fromLocalFile(m_wavPath));
-        m_effect->setVolume(0.45f);
     }
 #endif
 
-    m_repeatTimer.setInterval(3500);
+    m_repeatTimer.setInterval(1300);
     connect(&m_repeatTimer, &QTimer::timeout, this, &AlarmAudio::playOnce);
 }
 
@@ -36,16 +42,17 @@ void AlarmAudio::ensureBeepWav()
 {
     const QString tmpDir = QStandardPaths::writableLocation(QStandardPaths::TempLocation);
     QDir().mkpath(tmpDir);
-    m_wavPath = QDir(tmpDir).filePath(QStringLiteral("invernadero_alarm_beep.wav"));
+    m_wavPath = QDir(tmpDir).filePath(QStringLiteral("invernadero_alarm_loop_v2.wav"));
 
     if (QFile::exists(m_wavPath) && QFile(m_wavPath).size() > 1024)
         return;
 
     const int sampleRate = 22050;
     const int tone1Samples = (sampleRate * 180) / 1000;
-    const int gapSamples = (sampleRate * 60) / 1000;
+    const int gapSamples = (sampleRate * 70) / 1000;
     const int tone2Samples = (sampleRate * 220) / 1000;
-    const int totalSamples = tone1Samples + gapSamples + tone2Samples;
+    const int silenceSamples = (sampleRate * 780) / 1000;
+    const int totalSamples = tone1Samples + gapSamples + tone2Samples + silenceSamples;
     const int dataBytes = totalSamples * 2;
 
     QFile f(m_wavPath);
@@ -77,7 +84,7 @@ void AlarmAudio::ensureBeepWav()
             if (i < fade) env = double(i) / double(fade);
             else if (i > count - fade) env = double(count - i) / double(fade);
             const double val = std::sin(2.0 * M_PI * freqHz * double(i) / double(sampleRate));
-            ds << qint16(val * env * 18000.0);
+            ds << qint16(val * env * 24000.0);
         }
     };
 
@@ -85,6 +92,8 @@ void AlarmAudio::ensureBeepWav()
     for (int i = 0; i < gapSamples; ++i)
         ds << qint16(0);
     writeTone(tone2Samples, 660.0);
+    for (int i = 0; i < silenceSamples; ++i)
+        ds << qint16(0);
 
     f.close();
 }
@@ -95,9 +104,14 @@ void AlarmAudio::playOnce()
         return;
 
 #ifdef HAVE_QT_MULTIMEDIA
-    if (m_effect && m_effect->status() != QSoundEffect::Error) {
-        m_effect->play();
-        return;
+    if (m_effect) {
+        if (m_effect->status() == QSoundEffect::Ready) {
+            if (!m_effect->isPlaying())
+                m_effect->play();
+            return;
+        }
+        if (m_effect->status() == QSoundEffect::Loading)
+            return;
     }
 #endif
     std::fputc('\a', stderr);

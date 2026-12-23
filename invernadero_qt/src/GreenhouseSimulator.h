@@ -36,6 +36,7 @@ public:
     Q_INVOKABLE void setSensorLostFault(bool active, int ghId = 3);
     Q_INVOKABLE void setWaterCutFault(bool active);
     Q_INVOKABLE void resetAllFaults();
+    Q_INVOKABLE void setGreenhouseCrop(int ghId, const QString &crop, double tempMin, double tempMax);
 
     // Órdenes a actuadores físicos simulados (latencia de confirmación 450 ms)
     Q_INVOKABLE void commandActuatorBinary(int ghId, const QString &key, bool nextOn);

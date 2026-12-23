@@ -101,7 +101,7 @@ Item {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: {
                             if (root.topAlarm) {
-                                root.handleBannerAlarm(root.topAlarm.id, root.topAlarm.id === 1 && root.isTopCrit)
+                                root.handleBannerAlarm(root.topAlarm.id, String(root.topAlarm.faultKey || "").indexOf("frost") === 0 && root.isTopCrit)
                             }
                         }
                     }

@@ -22,6 +22,14 @@ GreenhouseController::GreenhouseController(GreenhouseSimulator *sim,
     , m_audio(audio)
 {
     m_storage->load(m_alarms, m_actionLog, m_schedules, m_liveSamples);
+    for (int ghId = 1; ghId <= 3; ++ghId) {
+        const QString savedCrop = scheduleForGh(ghId).value(QStringLiteral("crop")).toString();
+        if (!savedCrop.isEmpty()) {
+            double minT = 15.0, maxT = 28.0;
+            cropTempRange(savedCrop, minT, maxT);
+            m_sim->setGreenhouseCrop(ghId, savedCrop, minT, maxT);
+        }
+    }
     loadScheduleIntoEditor(1);
 
     // Modos iniciales Auto en los 5 actuadores de cada invernadero
@@ -117,10 +125,38 @@ QVariantMap GreenhouseController::scheduleForGh(int ghId) const
     return HistoryStorage::defaultSchedules().value(k).toMap();
 }
 
+QStringList GreenhouseController::availableCrops() const
+{
+    return {
+        QStringLiteral("Tomate"),
+        QStringLiteral("Lechuga"),
+        QStringLiteral("Pimiento"),
+        QStringLiteral("Berenjena"),
+        QStringLiteral("Calabacín"),
+        QStringLiteral("Fresa"),
+        QStringLiteral("Pepino")
+    };
+}
+
+void GreenhouseController::cropTempRange(const QString &crop, double &minT, double &maxT)
+{
+    if (crop == QLatin1String("Lechuga")) { minT = 12.0; maxT = 24.0; }
+    else if (crop == QLatin1String("Pimiento")) { minT = 16.0; maxT = 30.0; }
+    else if (crop == QLatin1String("Berenjena")) { minT = 18.0; maxT = 30.0; }
+    else if (crop == QLatin1String("Calabacín")) { minT = 16.0; maxT = 28.0; }
+    else if (crop == QLatin1String("Fresa")) { minT = 12.0; maxT = 24.0; }
+    else if (crop == QLatin1String("Pepino")) { minT = 18.0; maxT = 29.0; }
+    else { minT = 15.0; maxT = 28.0; } // Tomate por defecto
+}
+
 void GreenhouseController::loadScheduleIntoEditor(int ghId)
 {
     const QVariantMap s = scheduleForGh(ghId);
+    const QString fallbackCrop = (ghId == 2) ? QStringLiteral("Lechuga")
+                               : (ghId == 3) ? QStringLiteral("Pimiento")
+                                             : QStringLiteral("Tomate");
     m_progGhId = ghId;
+    m_progCrop = s.value(QStringLiteral("crop"), fallbackCrop).toString();
     m_progHumMin = s.value(QStringLiteral("humMin"), 35).toInt();
     m_progAguaMm = s.value(QStringLiteral("aguaMm"), 4).toInt();
     m_progTempMinRiego = s.value(QStringLiteral("tempMinRiego"), 15).toInt();
@@ -442,15 +478,25 @@ void GreenhouseController::evaluateAlarms()
         }
     }
 
+    QString gh1Crop = QStringLiteral("Tomate");
+    for (const QVariant &v : m_greenhouses) {
+        const QVariantMap gh = v.toMap();
+        if (gh.value(QStringLiteral("id")).toInt() == 1) {
+            const QString c = gh.value(QStringLiteral("crop")).toString();
+            if (!c.isEmpty()) gh1Crop = c;
+            break;
+        }
+    }
+
     // 4. Bomba averiada (Invernadero 1)
     if (m_sim->pumpFault()) {
         raiseOrUpdateAlarm(
             QStringLiteral("pump_1"), QStringLiteral("crit"), QStringLiteral("CRÍTICA"),
             QStringLiteral("Bomba averiada en Invernadero 1"),
-            1, QStringLiteral("Tomate"),
+            1, gh1Crop,
             QStringLiteral("Fallo eléctrico/mecánico detectado en la bomba principal de Invernadero 1."),
-            QStringLiteral("Interrupción del riego automático y manual hasta reparar el bombeo."),
-            QStringLiteral("Verificar alimentación y relé térmico antes de reactivar la bomba.")
+            QStringLiteral("Interrupción del riego automático y manual hasta sustituir la bomba."),
+            QStringLiteral("Cambiar la bomba de agua averiada en Invernadero 1 y comprobar el riego.")
         );
     } else {
         resolveAlarmByFaultKey(
@@ -464,10 +510,10 @@ void GreenhouseController::evaluateAlarms()
         raiseOrUpdateAlarm(
             QStringLiteral("water_all"), QStringLiteral("crit"), QStringLiteral("CRÍTICA"),
             QStringLiteral("Corte de agua en la red principal"),
-            1, QStringLiteral("Tomate"),
+            1, gh1Crop,
             QStringLiteral("Pérdida total de caudal/presión en la acometida general de riego."),
             QStringLiteral("Todas las bombas y válvulas se han detenido para evitar trabajo en seco."),
-            QStringLiteral("Comprobar llave general, depósito y suministro antes de reanudar el riego.")
+            QStringLiteral("Activar el depósito de reserva para restablecer el suministro de agua en toda la finca.")
         );
     } else {
         resolveAlarmByFaultKey(
@@ -729,6 +775,50 @@ void GreenhouseController::simulateEmergencyRise()
     m_sim->boostEmergencyTemp(m_emergGhId);
 }
 
+void GreenhouseController::replaceWaterPump(int alarmId)
+{
+    Q_UNUSED(alarmId);
+    // Resolver primero para que setPumpFault(false) no sobrescriba el texto detallado
+    resolveAlarmByFaultKey(
+        QStringLiteral("pump_1"),
+        QStringLiteral("Solucionado cambiando la bomba de agua de Invernadero 1; riego operativo.")
+    );
+    if (m_sim && m_sim->pumpFault())
+        m_sim->setPumpFault(false, 1);
+
+    addActionLog(
+        QStringLiteral("Inv. 1"),
+        QStringLiteral("Cambio de bomba de agua"),
+        QStringLiteral("Bomba de agua sustituida · Riego operativo"),
+        QStringLiteral("Emergencia")
+    );
+    syncAudioState();
+    persistState();
+    emit toastMessage(QStringLiteral("Bomba de agua cambiada en Inv. 1 · Riego operativo"));
+}
+
+void GreenhouseController::activateBackupWaterTank(int alarmId)
+{
+    Q_UNUSED(alarmId);
+    // Resolver primero para que setWaterCutFault(false) no sobrescriba el texto detallado
+    resolveAlarmByFaultKey(
+        QStringLiteral("water_all"),
+        QStringLiteral("Solucionado activando el depósito de reserva; suministro de agua restablecido en toda la finca.")
+    );
+    if (m_sim && m_sim->waterCutFault())
+        m_sim->setWaterCutFault(false);
+
+    addActionLog(
+        QStringLiteral("Finca"),
+        QStringLiteral("Depósito de reserva activado"),
+        QStringLiteral("Suministro conmutado al depósito de reserva"),
+        QStringLiteral("Emergencia")
+    );
+    syncAudioState();
+    persistState();
+    emit toastMessage(QStringLiteral("Depósito de reserva activado · Suministro restablecido"));
+}
+
 void GreenhouseController::selectProgGh(int ghId)
 {
     loadScheduleIntoEditor(ghId);
@@ -760,6 +850,15 @@ void GreenhouseController::setProgHorario(const QString &horario)
     emit programChanged();
 }
 
+void GreenhouseController::setProgCrop(const QString &crop)
+{
+    if (crop.isEmpty() || crop == m_progCrop)
+        return;
+    m_progCrop = crop;
+    m_progDirty = true;
+    emit programChanged();
+}
+
 void GreenhouseController::cancelProgChanges()
 {
     loadScheduleIntoEditor(m_progGhId);
@@ -771,7 +870,12 @@ QString GreenhouseController::saveProgChanges(bool forceBrusco)
     if (!forceBrusco && qAbs(m_progTempObj - m_progBaseTemp) >= 10)
         return QStringLiteral("brusco");
 
+    const QString prevCrop = scheduleForGh(m_progGhId).value(QStringLiteral("crop")).toString();
+    const bool cropChanged = (!prevCrop.isEmpty() && prevCrop != m_progCrop)
+                          || (prevCrop.isEmpty() && m_sim->greenhouseData(m_progGhId).value(QStringLiteral("crop")).toString() != m_progCrop);
+
     QVariantMap s;
+    s.insert(QStringLiteral("crop"), m_progCrop);
     s.insert(QStringLiteral("humMin"), m_progHumMin);
     s.insert(QStringLiteral("aguaMm"), m_progAguaMm);
     s.insert(QStringLiteral("tempMinRiego"), m_progTempMinRiego);
@@ -781,6 +885,18 @@ QString GreenhouseController::saveProgChanges(bool forceBrusco)
     s.insert(QStringLiteral("luzMax"), m_progLuzMax);
     m_schedules.insert(QString::number(m_progGhId), s);
 
+    if (cropChanged) {
+        double minT = 15.0, maxT = 28.0;
+        cropTempRange(m_progCrop, minT, maxT);
+        m_sim->setGreenhouseCrop(m_progGhId, m_progCrop, minT, maxT);
+        addActionLog(
+            QStringLiteral("Inv. %1").arg(m_progGhId),
+            QStringLiteral("Cambio de cultivo → %1").arg(m_progCrop),
+            QStringLiteral("Rango óptimo actualizado (%1–%2 °C)").arg(qRound(minT)).arg(qRound(maxT)),
+            QStringLiteral("Manual")
+        );
+    }
+
     m_progBaseTemp = m_progTempObj;
     m_progDirty = false;
     emit programChanged();
@@ -788,13 +904,15 @@ QString GreenhouseController::saveProgChanges(bool forceBrusco)
     addActionLog(
         QStringLiteral("Inv. %1").arg(m_progGhId),
         forceBrusco ? QStringLiteral("Cambio brusco confirmado") : QStringLiteral("Consignas actualizadas"),
-        QStringLiteral("Temp obj: %1 °C · Hum mín: %2 % · Agua: %3 mm").arg(m_progTempObj).arg(m_progHumMin).arg(m_progAguaMm),
+        QStringLiteral("Cultivo: %1 · Temp obj: %2 °C · Hum mín: %3 % · Agua: %4 mm").arg(m_progCrop).arg(m_progTempObj).arg(m_progHumMin).arg(m_progAguaMm),
         QStringLiteral("Manual")
     );
     rebuildGreenhouseViewModels();
     evaluateAlarms();
     persistState();
-    emit toastMessage(forceBrusco ? QStringLiteral("Cambio brusco confirmado y guardado") : QStringLiteral("Consignas guardadas en JSON"));
+    emit toastMessage(forceBrusco ? QStringLiteral("Cambio brusco confirmado y guardado")
+                    : (cropChanged ? QStringLiteral("Cultivo cambiado a %1 y guardado").arg(m_progCrop)
+                                   : QStringLiteral("Consignas guardadas en JSON")));
     return QStringLiteral("saved");
 }
 

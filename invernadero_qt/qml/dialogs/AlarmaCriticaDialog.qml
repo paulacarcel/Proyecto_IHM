@@ -18,10 +18,10 @@ Item {
     property string alarmCause: "Temperatura interior (<b>1,8 °C</b>) bajo el mínimo seguro (5,0 °C)."
     property string alarmRisk: "Pérdida de cosecha por helada."
     property string alarmAction: "Reconocer la alarma y activar la calefacción de emergencia."
-    property bool isFrost: true
+    property string faultKind: "frost"
 
     signal alarmAcknowledged(int alarmId)
-    signal goToPrimaryAction(int alarmId, bool isFrost)
+    signal goToPrimaryAction(int alarmId, string faultKind)
 
     function openWith(alarm) {
         if (alarm) {
@@ -31,7 +31,11 @@ Item {
             alarmCause = alarm.cause || ""
             alarmRisk = alarm.risk || ""
             alarmAction = alarm.action || ""
-            isFrost = String(alarm.faultKey || "").indexOf("frost") === 0
+            var fk = String(alarm.faultKey || "")
+            if (fk.indexOf("frost") === 0) faultKind = "frost"
+            else if (fk.indexOf("pump") === 0) faultKind = "pump"
+            else if (fk.indexOf("water") === 0) faultKind = "water"
+            else faultKind = "other"
         }
         acknowledged = false
         opened = true
@@ -128,16 +132,26 @@ Item {
                     color: theme.critRed
                     Text {
                         anchors.centerIn: parent
-                        text: root.acknowledged
-                              ? (root.isFrost ? "Ir a calefacción →" : "Ver detalle alarma →")
-                              : (root.isFrost ? "Ir a calefacción (tras reconocer)" : "Ver alarma (tras reconocer)")
+                        text: {
+                            if (root.acknowledged) {
+                                if (root.faultKind === "frost") return "Ir a calefacción →"
+                                if (root.faultKind === "pump") return "Cambiar bomba de agua →"
+                                if (root.faultKind === "water") return "Activar depósito de reserva →"
+                                return "Ver detalle alarma →"
+                            } else {
+                                if (root.faultKind === "frost") return "Ir a calefacción (tras reconocer)"
+                                if (root.faultKind === "pump") return "Cambiar bomba (tras reconocer)"
+                                if (root.faultKind === "water") return "Depósito reserva (tras reconocer)"
+                                return "Ver alarma (tras reconocer)"
+                            }
+                        }
                         font.pixelSize: 13; font.bold: true; color: "#FFFFFF"
                     }
                     MouseArea {
                         anchors.fill: parent
                         enabled: root.acknowledged
                         cursorShape: root.acknowledged ? Qt.PointingHandCursor : Qt.ArrowCursor
-                        onClicked: { root.close(); root.goToPrimaryAction(root.alarmId, root.isFrost) }
+                        onClicked: { root.close(); root.goToPrimaryAction(root.alarmId, root.faultKind) }
                     }
                 }
             }

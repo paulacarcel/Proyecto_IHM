@@ -11,6 +11,8 @@ Item {
     property string primaryTitle: "Finca · Supervisión general"
     property string parentCrumb: ""
     property string childCrumb: ""
+    property string childIcon: ""
+    property bool isEmergency: false
     property int critCount: 1
     property int warnCount: 2
     property real extTemp: 9.0
@@ -34,13 +36,14 @@ Item {
         anchors.topMargin: 4
         spacing: 12
 
-        // Breadcrumb izquierdo (Georgia 20px)
+        // Breadcrumb izquierdo (título en Nivel 1 / cápsulas navegables en Nivel 2)
         Row {
             Layout.fillWidth: true
             spacing: 8
 
             Text {
                 visible: !root.hasParent
+                anchors.verticalCenter: parent.verticalCenter
                 text: root.primaryTitle
                 font.family: theme.fontSerif
                 font.pixelSize: 20
@@ -49,14 +52,21 @@ Item {
             }
 
             Text {
+                id: parentLink
                 visible: root.hasParent
+                anchors.verticalCenter: parent.verticalCenter
                 text: root.parentCrumb
                 font.family: theme.fontSerif
-                font.pixelSize: 20
-                font.bold: true
-                color: theme.textMuted
+                font.pixelSize: 16
+                font.bold: false
+                font.underline: true
+                color: parentMouse.containsMouse ? "#6F685B" : "#948B7B"
+
                 MouseArea {
+                    id: parentMouse
                     anchors.fill: parent
+                    anchors.margins: -6
+                    hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
                     onClicked: root.parentCrumbClicked()
                 }
@@ -64,19 +74,46 @@ Item {
 
             Text {
                 visible: root.hasParent
+                anchors.verticalCenter: parent.verticalCenter
                 text: "›"
-                font.family: theme.fontSerif
-                font.pixelSize: 20
-                color: "#9A9488"
+                font.pixelSize: 19
+                font.bold: true
+                color: "#ABA394"
             }
 
-            Text {
+            Rectangle {
                 visible: root.hasParent
-                text: root.childCrumb
-                font.family: theme.fontSerif
-                font.pixelSize: 20
-                font.bold: true
-                color: theme.textPrimary
+                anchors.verticalCenter: parent.verticalCenter
+                height: 36
+                width: childRow.implicitWidth + 26
+                radius: 18
+                color: root.isEmergency ? theme.critBg : theme.badgeOkBg
+                border.color: root.isEmergency ? theme.critBorder : theme.badgeOkBorder
+                border.width: 1
+
+                Row {
+                    id: childRow
+                    anchors.centerIn: parent
+                    spacing: 7
+
+                    SvgIcon {
+                        visible: root.childIcon !== ""
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 18
+                        height: 18
+                        iconName: root.childIcon
+                        color: root.isEmergency ? theme.critText : theme.badgeOkText
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: root.childCrumb
+                        font.family: theme.fontSerif
+                        font.pixelSize: 15
+                        font.bold: true
+                        color: root.isEmergency ? theme.critText : theme.badgeOkText
+                    }
+                }
             }
         }
 

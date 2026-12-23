@@ -51,6 +51,8 @@ class GreenhouseController : public QObject
     Q_PROPERTY(QString progHorario READ progHorario NOTIFY programChanged)
     Q_PROPERTY(int progTempObj READ progTempObj NOTIFY programChanged)
     Q_PROPERTY(int progLuzMax READ progLuzMax NOTIFY programChanged)
+    Q_PROPERTY(QString progCrop READ progCrop NOTIFY programChanged)
+    Q_PROPERTY(QStringList availableCrops READ availableCrops CONSTANT)
 
 public:
     explicit GreenhouseController(GreenhouseSimulator *sim,
@@ -93,6 +95,8 @@ public:
     QString progHorario() const { return m_progHorario; }
     int progTempObj() const { return m_progTempObj; }
     int progLuzMax() const { return m_progLuzMax; }
+    QString progCrop() const { return m_progCrop; }
+    QStringList availableCrops() const;
 
     // Autenticación
     Q_INVOKABLE bool verifySupervisorPin(const QString &pin);
@@ -107,17 +111,20 @@ public:
     Q_INVOKABLE void commandActuatorLevel(int ghId, const QString &key, int level, bool switchToManual);
     Q_INVOKABLE void requestExtraIrrigation(int ghId, int mm);
 
-    // Emergencia calefacción (Invernadero 2)
+    // Emergencia calefacción (Invernadero 2) y acciones de reserva
     Q_INVOKABLE void toggleEmergencyHeating();
     Q_INVOKABLE void returnEmergencyToAuto();
     Q_INVOKABLE void closeEmergency();
     Q_INVOKABLE void simulateEmergencyRise();
+    Q_INVOKABLE void replaceWaterPump(int alarmId);
+    Q_INVOKABLE void activateBackupWaterTank(int alarmId);
 
     // Programación y consignas
     Q_INVOKABLE void selectProgGh(int ghId);
     Q_INVOKABLE void editProgField(const QString &field, int value);
     Q_INVOKABLE void setProgTemporada(const QString &temporada);
     Q_INVOKABLE void setProgHorario(const QString &horario);
+    Q_INVOKABLE void setProgCrop(const QString &crop);
     Q_INVOKABLE void cancelProgChanges();
     Q_INVOKABLE QString saveProgChanges(bool forceBrusco = false);
 
@@ -182,6 +189,7 @@ private:
     void addActionLog(const QString &ghLabel, const QString &title, const QString &detail, const QString &source);
     void loadScheduleIntoEditor(int ghId);
     QVariantMap scheduleForGh(int ghId) const;
+    static void cropTempRange(const QString &crop, double &minT, double &maxT);
     void persistState();
     static QString currentTimeLabel();
     static QString formatOneDecimal(double val);
@@ -221,6 +229,7 @@ private:
     QString m_progHorario = QStringLiteral("09:00 – 14:00");
     int m_progTempObj = 22;
     int m_progLuzMax = 600;
+    QString m_progCrop = QStringLiteral("Tomate");
 };
 
 #endif // GREENHOUSECONTROLLER_H

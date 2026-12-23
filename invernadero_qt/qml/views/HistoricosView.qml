@@ -18,6 +18,7 @@ Item {
     property string campAKey: "25-26"
     property string campBKey: "21-22"
     property int histGhId: 2
+    property var greenhouses: []
     property var actionLog: []
 
     signal exportRequested(int ghId, string ghName, string campA, string campB, string range, var events)
@@ -38,11 +39,27 @@ Item {
 
     readonly property var monthNames: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"]
     readonly property var monthShort: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"]
-    readonly property var ghLabels: [
-        { id: 2, shortName: "Inv. 2 · Lechuga", comboLabel: "Inv. 2 · Lechuga" },
-        { id: 1, shortName: "Inv. 1 · Tomate", comboLabel: "Inv. 1 · Tomate" },
-        { id: 3, shortName: "Inv. 3 · Pimiento", comboLabel: "Inv. 3 · Pimiento" }
-    ]
+    readonly property var ghLabels: {
+        if (root.greenhouses && root.greenhouses.length >= 3) {
+            var order = [2, 1, 3]
+            var list = []
+            for (var o = 0; o < order.length; o++) {
+                for (var i = 0; i < root.greenhouses.length; i++) {
+                    var g = root.greenhouses[i]
+                    if (g.id === order[o]) {
+                        var lbl = "Inv. " + g.id + " · " + g.crop
+                        list.push({ id: g.id, shortName: lbl, comboLabel: lbl })
+                    }
+                }
+            }
+            if (list.length > 0) return list
+        }
+        return [
+            { id: 2, shortName: "Inv. 2 · Lechuga", comboLabel: "Inv. 2 · Lechuga" },
+            { id: 1, shortName: "Inv. 1 · Tomate", comboLabel: "Inv. 1 · Tomate" },
+            { id: 3, shortName: "Inv. 3 · Pimiento", comboLabel: "Inv. 3 · Pimiento" }
+        ]
+    }
 
     readonly property string ghTitleText: {
         for (var i = 0; i < ghLabels.length; i++) {

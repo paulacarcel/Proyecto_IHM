@@ -321,6 +321,10 @@ ApplicationWindow {
                             primaryTitle: appWindow.topPrimaryTitle
                             parentCrumb: appWindow.topParentCrumb
                             childCrumb: appWindow.topChildCrumb
+                            childIcon: appWindow.activeView === "detail" && appWindow.selectedGhObj
+                                       ? appWindow.selectedGhObj.crop
+                                       : (appWindow.activeView === "emergencia" ? "heat" : "")
+                            isEmergency: appWindow.activeView === "emergencia"
                             critCount: appWindow.critCount
                             warnCount: appWindow.warnCount
                             extTemp: appWindow.extTemp
@@ -391,6 +395,12 @@ ApplicationWindow {
                                     backend.acknowledgeAlarm(id)
                                     appWindow.navigateTo("emergencia")
                                 }
+                                onReplaceWaterPump: function(id) {
+                                    backend.replaceWaterPump(id)
+                                }
+                                onActivateBackupWaterTank: function(id) {
+                                    backend.activateBackupWaterTank(id)
+                                }
                                 onOpenGreenhouseDetail: function(ghId) { appWindow.navigateTo("detail", ghId) }
                             }
 
@@ -403,6 +413,13 @@ ApplicationWindow {
                                 sending: backend.emergSending
                                 currentTemp: backend.emergTemp
                                 tempHistory: backend.emergHistory
+                                cropName: {
+                                    for (var i = 0; i < appWindow.greenhouses.length; i++) {
+                                        if (appWindow.greenhouses[i].id === backend.emergGhId)
+                                            return appWindow.greenhouses[i].crop
+                                    }
+                                    return "Lechuga"
+                                }
 
                                 onBackClicked: appWindow.navigateTo("alarmas")
                                 onToggleHeatingClicked: {
@@ -417,7 +434,6 @@ ApplicationWindow {
                                         backend.toggleEmergencyHeating()
                                     }
                                 }
-                                onSimulateRiseClicked: backend.simulateEmergencyRise()
                                 onReturnAutoClicked: backend.returnEmergencyToAuto()
                                 onCloseEmergencyClicked: {
                                     backend.closeEmergency()
@@ -441,6 +457,8 @@ ApplicationWindow {
                                 horario: backend.progHorario
                                 tempObj: backend.progTempObj
                                 luzMax: backend.progLuzMax
+                                progCrop: backend.progCrop
+                                availableCrops: backend.availableCrops
                                 isDesktopMode: appWindow.isDesktopMode
 
                                 onSelectGh: function(ghId) { backend.selectProgGh(ghId) }
@@ -451,6 +469,7 @@ ApplicationWindow {
                                 onFieldEdited: function(k, v) { backend.editProgField(k, v) }
                                 onTemporadaSelected: function(t) { backend.setProgTemporada(t) }
                                 onHorarioSelected: function(h) { backend.setProgHorario(h) }
+                                onCropSelected: function(c) { backend.setProgCrop(c) }
                                 onQuickTempSet: function(targetT) { backend.editProgField("tempObj", targetT) }
                                 onRequestExtraIrrigation: function(ghId) {
                                     confirmDialog.openWith(
@@ -476,6 +495,7 @@ ApplicationWindow {
                             HistoricosView {
                                 anchors.fill: parent
                                 visible: appWindow.activeView === "historicos"
+                                greenhouses: appWindow.greenhouses
                                 actionLog: appWindow.actionLog
                                 onExportRequested: function(ghId, ghName, campA, campB, range, events) {
                                     backend.exportHistoryCsv(ghId, ghName, campA, campB, range, events)
@@ -503,9 +523,17 @@ ApplicationWindow {
                 AlarmaCriticaDialog {
                     id: alarmaCriticaDialog
                     onAlarmAcknowledged: function(aId) { backend.acknowledgeAlarm(aId) }
-                    onGoToPrimaryAction: function(aId, isFrost) {
-                        if (isFrost) {
+                    onGoToPrimaryAction: function(aId, faultKind) {
+                        if (faultKind === "frost") {
                             appWindow.navigateTo("emergencia")
+                        } else if (faultKind === "pump") {
+                            backend.replaceWaterPump(aId)
+                            appWindow.selectedAlarmId = aId
+                            appWindow.navigateTo("alarmas")
+                        } else if (faultKind === "water") {
+                            backend.activateBackupWaterTank(aId)
+                            appWindow.selectedAlarmId = aId
+                            appWindow.navigateTo("alarmas")
                         } else {
                             appWindow.selectedAlarmId = aId
                             appWindow.navigateTo("alarmas")

@@ -39,11 +39,45 @@ Item {
                 + '<path d="M24 20.5C27 17.5 37 17.5 40 20.5" stroke="#3B5E42" stroke-width="1.7" stroke-linecap="round"/>'
                 + '</svg>'
         }
+        if (name === "Berenjena") {
+            return '<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">'
+                + '<path d="M37 14C39 9 43 7 47 7" stroke="#3B5E42" stroke-width="2.2" stroke-linecap="round"/>'
+                + '<path d="M33 17C26 23 16 33 17 43C18 50 25 54 33 51C43 47 49 34 45 22C43 17 37 15 33 17Z" fill="#C4B0DA" stroke="#5A3F7A" stroke-width="1.7" stroke-linejoin="round"/>'
+                + '<path d="M24 38C23 42 25 45 29 45" stroke="#E8DEF4" stroke-width="2.2" stroke-linecap="round"/>'
+                + '<path d="M31 18C33 14 40 13 44 17C46 19 46 23 45 26C42 22 39 21 37 24C35 20 33 19 31 18Z" fill="#B8D4B8" stroke="#3B5E42" stroke-width="1.6" stroke-linejoin="round"/>'
+                + '</svg>'
+        }
+        if (name === "Calabacín") {
+            return '<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">'
+                + '<path d="M44 17C47 14 50 13 52 14" stroke="#3B5E42" stroke-width="2.2" stroke-linecap="round"/>'
+                + '<path d="M41 18C35 23 23 35 16 44C13 48 16 53 21 51C30 47 41 35 47 26C49 22 45 16 41 18Z" fill="#A9CFA6" stroke="#355F3A" stroke-width="1.7" stroke-linejoin="round"/>'
+                + '<path d="M21 44L39 26" stroke="#D7EBD4" stroke-width="2" stroke-linecap="round"/>'
+                + '<path d="M40 17L46 23" stroke="#3B5E42" stroke-width="3" stroke-linecap="round"/>'
+                + '</svg>'
+        }
+        if (name === "Fresa") {
+            return '<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">'
+                + '<path d="M32 16C32 11 35 8 39 7" stroke="#3B5E42" stroke-width="2.2" stroke-linecap="round"/>'
+                + '<path d="M20 24C16 32 22 49 32 52C42 49 48 32 44 24C40 18 24 18 20 24Z" fill="#F09DA3" stroke="#9C313B" stroke-width="1.7" stroke-linejoin="round"/>'
+                + '<path d="M19 22C24 17 28 19 32 16C36 19 40 17 45 22C40 22 36 24 32 21C28 24 24 22 19 22Z" fill="#B8D4B8" stroke="#3B5E42" stroke-width="1.6" stroke-linejoin="round"/>'
+                + '<circle cx="27" cy="31" r="1.2" fill="#FCE2E4"/><circle cx="37" cy="31" r="1.2" fill="#FCE2E4"/>'
+                + '<circle cx="32" cy="36" r="1.2" fill="#FCE2E4"/><circle cx="26" cy="40" r="1.2" fill="#FCE2E4"/>'
+                + '<circle cx="38" cy="40" r="1.2" fill="#FCE2E4"/><circle cx="32" cy="45" r="1.2" fill="#FCE2E4"/>'
+                + '</svg>'
+        }
+        if (name === "Pepino") {
+            return '<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">'
+                + '<path d="M14 43C18 49 28 50 38 43C48 36 53 26 50 19C47 13 38 14 29 21C19 28 11 37 14 43Z" fill="#9BC99B" stroke="#2F5D37" stroke-width="1.7" stroke-linejoin="round"/>'
+                + '<path d="M21 38C28 32 37 25 43 21" stroke="#D2ECD1" stroke-width="2" stroke-linecap="round"/>'
+                + '<circle cx="24" cy="41" r="1.1" fill="#2F5D37" opacity="0.55"/><circle cx="33" cy="37" r="1.1" fill="#2F5D37" opacity="0.55"/>'
+                + '<circle cx="41" cy="29" r="1.1" fill="#2F5D37" opacity="0.55"/>'
+                + '</svg>'
+        }
 
         var map = {
             "supervision": '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3" y="4" width="7" height="16" rx="1.5" stroke="' + col + '" stroke-width="1.8"/><rect x="14" y="4" width="7" height="16" rx="1.5" stroke="' + col + '" stroke-width="1.8"/></svg>',
             "alarm": '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 3L2.5 19.5h19L12 3z" stroke="' + col + '" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round"/></svg>',
-            "settings": '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="3.2" stroke="' + col + '" stroke-width="1.8"/><path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round"/></svg>',
+            "settings": '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="3" stroke="' + col + '" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke="' + col + '" stroke-width="1.65" stroke-linejoin="round"/></svg>',
             "lock": '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="5" y="11" width="14" height="10" rx="2" stroke="' + col + '" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="' + col + '" stroke-width="2"/></svg>',
             "history": '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 3v18h18" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round"/><path d="M7 15l4-4 3 3 5-6" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
             "help": '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="' + col + '" stroke-width="1.8"/><path d="M9.5 9.5a2.5 2.5 0 0 1 4.8.8c0 1.6-2.3 2-2.3 3.4M12 17h.01" stroke="' + col + '" stroke-width="1.8" stroke-linecap="round"/></svg>',

@@ -249,6 +249,17 @@ void GreenhouseSimulator::resetAllFaults()
     emit stateChanged();
 }
 
+void GreenhouseSimulator::setGreenhouseCrop(int ghId, const QString &crop, double tempMin, double tempMax)
+{
+    SimGreenhouse *gh = findGh(ghId);
+    if (!gh)
+        return;
+    gh->crop = crop;
+    gh->tempMin = tempMin;
+    gh->tempMax = tempMax;
+    emit stateChanged();
+}
+
 void GreenhouseSimulator::commandActuatorBinary(int ghId, const QString &key, bool nextOn)
 {
     auto exec = [this, ghId, key, nextOn]() {

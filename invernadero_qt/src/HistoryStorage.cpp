@@ -90,6 +90,7 @@ QVariantMap HistoryStorage::defaultSchedules()
 {
     return {
         {QStringLiteral("1"), QVariantMap{
+            {QStringLiteral("crop"), QStringLiteral("Tomate")},
             {QStringLiteral("humMin"), 35},
             {QStringLiteral("aguaMm"), 4},
             {QStringLiteral("tempMinRiego"), 15},
@@ -99,6 +100,7 @@ QVariantMap HistoryStorage::defaultSchedules()
             {QStringLiteral("luzMax"), 600}
         }},
         {QStringLiteral("2"), QVariantMap{
+            {QStringLiteral("crop"), QStringLiteral("Lechuga")},
             {QStringLiteral("humMin"), 40},
             {QStringLiteral("aguaMm"), 3},
             {QStringLiteral("tempMinRiego"), 12},
@@ -108,6 +110,7 @@ QVariantMap HistoryStorage::defaultSchedules()
             {QStringLiteral("luzMax"), 550}
         }},
         {QStringLiteral("3"), QVariantMap{
+            {QStringLiteral("crop"), QStringLiteral("Pimiento")},
             {QStringLiteral("humMin"), 40},
             {QStringLiteral("aguaMm"), 5},
             {QStringLiteral("tempMinRiego"), 16},

@@ -15,6 +15,8 @@ Item {
     signal filterChanged(string nextFilter)
     signal acknowledgeAlarm(int alarmId)
     signal openHeatingEmergency(int alarmId)
+    signal replaceWaterPump(int alarmId)
+    signal activateBackupWaterTank(int alarmId)
     signal openGreenhouseDetail(int ghId)
 
     readonly property var filteredAlarms: {
@@ -34,6 +36,15 @@ Item {
             if (alarms[i].id === selectedAlarmId) return alarms[i]
         }
         return filteredAlarms.length > 0 ? filteredAlarms[0] : (alarms.length > 0 ? alarms[0] : null)
+    }
+
+    readonly property string currentFaultKind: {
+        if (!currentAlarm) return "other"
+        var fk = String(currentAlarm.faultKey || "")
+        if (fk.indexOf("frost") === 0) return "frost"
+        if (fk.indexOf("pump") === 0) return "pump"
+        if (fk.indexOf("water") === 0) return "water"
+        return "other"
     }
 
     ColumnLayout {
@@ -319,9 +330,19 @@ Item {
 
                         Text {
                             anchors.centerIn: parent
-                            text: root.currentAlarm && root.currentAlarm.level === "crit"
-                                  ? (root.currentAlarm.ack ? "Abrir calefacción de emergencia →" : "Reconocer y abrir calefacción →")
-                                  : (root.currentAlarm ? ("Ir a Invernadero " + root.currentAlarm.ghId + " →") : "")
+                            text: {
+                                if (!root.currentAlarm) return ""
+                                if (root.currentFaultKind === "frost") {
+                                    return root.currentAlarm.ack ? "Abrir calefacción de emergencia →" : "Reconocer y abrir calefacción →"
+                                }
+                                if (root.currentFaultKind === "pump") {
+                                    return root.currentAlarm.ack ? "Cambiar bomba de agua →" : "Reconocer y cambiar bomba de agua →"
+                                }
+                                if (root.currentFaultKind === "water") {
+                                    return root.currentAlarm.ack ? "Activar depósito de reserva →" : "Reconocer y activar depósito de reserva →"
+                                }
+                                return "Ir a Invernadero " + root.currentAlarm.ghId + " →"
+                            }
                             font.pixelSize: 13
                             font.bold: true
                             color: "#FFFFFF"
@@ -332,8 +353,12 @@ Item {
                             cursorShape: Qt.PointingHandCursor
                             onClicked: {
                                 if (!root.currentAlarm) return
-                                if (root.currentAlarm.level === "crit") {
+                                if (root.currentFaultKind === "frost") {
                                     root.openHeatingEmergency(root.currentAlarm.id)
+                                } else if (root.currentFaultKind === "pump") {
+                                    root.replaceWaterPump(root.currentAlarm.id)
+                                } else if (root.currentFaultKind === "water") {
+                                    root.activateBackupWaterTank(root.currentAlarm.id)
                                 } else {
                                     root.openGreenhouseDetail(root.currentAlarm.ghId)
                                 }

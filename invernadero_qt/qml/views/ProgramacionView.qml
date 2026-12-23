@@ -19,6 +19,8 @@ Item {
     property string horario: "09:00 – 14:00"
     property int tempObj: 22
     property int luzMax: 600
+    property string progCrop: "Tomate"
+    property var availableCrops: ["Tomate", "Lechuga", "Pimiento", "Berenjena", "Calabacín", "Fresa", "Pepino"]
     property bool isDesktopMode: false
 
     signal selectGh(int ghId)
@@ -27,6 +29,7 @@ Item {
     signal fieldEdited(string fieldKey, int newVal)
     signal temporadaSelected(string newTemp)
     signal horarioSelected(string newHor)
+    signal cropSelected(string newCrop)
     signal requestExtraIrrigation(int ghId)
     signal quickTempSet(int targetTemp)
     signal cancelChanges()
@@ -147,9 +150,25 @@ Item {
                     spacing: 10
 
                     SvgIcon {
-                        Layout.preferredWidth: 40
-                        Layout.preferredHeight: 40
-                        iconName: root.selectedGh ? root.selectedGh.crop : "Tomate"
+                        Layout.preferredWidth: 42
+                        Layout.preferredHeight: 42
+                        iconName: root.progCrop
+                    }
+
+                    StyledComboBox {
+                        id: cropCombo
+                        implicitWidth: 146
+                        implicitHeight: 38
+                        model: root.availableCrops
+                        currentIndex: {
+                            var idx = root.availableCrops.indexOf(root.progCrop)
+                            return idx >= 0 ? idx : 0
+                        }
+                        onActivated: function(index) {
+                            if (index >= 0 && index < root.availableCrops.length) {
+                                root.cropSelected(root.availableCrops[index])
+                            }
+                        }
                     }
 
                     Rectangle {
@@ -337,9 +356,25 @@ Item {
                     Layout.fillWidth: true
                     spacing: 10
                     SvgIcon {
-                        Layout.preferredWidth: 40
-                        Layout.preferredHeight: 40
-                        iconName: root.selectedGh ? root.selectedGh.crop : "Tomate"
+                        Layout.preferredWidth: 42
+                        Layout.preferredHeight: 42
+                        iconName: root.progCrop
+                    }
+
+                    StyledComboBox {
+                        id: cropComboClima
+                        implicitWidth: 146
+                        implicitHeight: 38
+                        model: root.availableCrops
+                        currentIndex: {
+                            var idx = root.availableCrops.indexOf(root.progCrop)
+                            return idx >= 0 ? idx : 0
+                        }
+                        onActivated: function(index) {
+                            if (index >= 0 && index < root.availableCrops.length) {
+                                root.cropSelected(root.availableCrops[index])
+                            }
+                        }
                     }
                     Rectangle {
                         radius: 999

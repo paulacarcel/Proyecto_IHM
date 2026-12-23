@@ -41,31 +41,10 @@ Item {
         anchors.bottomMargin: 14
         spacing: 10
 
-        // Sub-barra exacta: <- Volver + Inv. 1/2/3 + Sensores | Actuadores
+        // Sub-barra limpia: Inv. 1/2/3 + Sensores | Actuadores (navegación Volver en migas superiores)
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
-
-            Rectangle {
-                implicitHeight: 48
-                implicitWidth: 106
-                radius: 11
-                color: theme.secondaryBg
-                border.color: theme.borderStrong
-                border.width: 1
-                Text {
-                    anchors.centerIn: parent
-                    text: "← Volver"
-                    font.pixelSize: 14
-                    font.bold: true
-                    color: theme.textPrimary
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.backClicked()
-                }
-            }
 
             Row {
                 spacing: 6

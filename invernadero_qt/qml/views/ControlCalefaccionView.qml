@@ -11,6 +11,7 @@ Item {
     property bool manualMode: true
     property bool sending: false
     property real currentTemp: 1.8
+    property string cropName: "Lechuga"
     property var tempHistory: [3.4, 2.9, 2.4, 2.0, 1.8]
 
     readonly property bool safeTemp: currentTemp >= 5.0
@@ -19,7 +20,6 @@ Item {
     signal toggleHeatingClicked()
     signal returnAutoClicked()
     signal closeEmergencyClicked()
-    signal simulateRiseClicked()
 
     ColumnLayout {
         anchors.fill: parent
@@ -29,67 +29,7 @@ Item {
         anchors.bottomMargin: 14
         spacing: 12
 
-        // Fila superior: <- Volver + Banner modo MANUAL en púrpura (nunca ámbar)
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 12
-
-            Rectangle {
-                implicitHeight: 48
-                implicitWidth: 106
-                radius: 11
-                color: theme.secondaryBg
-                border.color: theme.borderStrong
-                border.width: 1
-                Text {
-                    anchors.centerIn: parent
-                    text: "← Volver"
-                    font.pixelSize: 14
-                    font.bold: true
-                    color: theme.textPrimary
-                }
-                MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.backClicked()
-                }
-            }
-
-            Rectangle {
-                Layout.fillWidth: true
-                implicitHeight: 48
-                radius: 11
-                color: root.manualMode ? theme.manualBg : theme.badgeOkBg
-                border.color: root.manualMode ? theme.manualBorder : theme.badgeOkBorder
-                border.width: 1
-
-                RowLayout {
-                    anchors.fill: parent
-                    anchors.leftMargin: 14
-                    anchors.rightMargin: 14
-                    spacing: 8
-
-                    SvgIcon {
-                        width: 16
-                        height: 16
-                        iconName: root.manualMode ? "hand" : "check"
-                        color: root.manualMode ? theme.manualText : theme.badgeOkText
-                    }
-                    Text {
-                        Layout.fillWidth: true
-                        text: root.manualMode
-                              ? "Calefacción en modo MANUAL. Recuerda devolverla a automático al superar 5,0 °C."
-                              : "Calefacción devuelta a modo AUTOMÁTICO."
-                        font.pixelSize: 13
-                        font.bold: true
-                        color: root.manualMode ? theme.manualText : theme.badgeOkText
-                        elide: Text.ElideRight
-                    }
-                }
-            }
-        }
-
-        // Split 44% / 56% exacto a .emerg-grid
+        // Split 44% / 56% (navegación Volver unificada en migas superiores)
         RowLayout {
             Layout.fillWidth: true
             Layout.fillHeight: true
@@ -131,7 +71,40 @@ Item {
                         SvgIcon {
                             width: 42
                             height: 42
-                            iconName: "Lechuga"
+                            iconName: root.cropName
+                        }
+                    }
+
+                    // Aviso compacto de modo Manual / Automático integrado en la tarjeta
+                    Rectangle {
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: 38
+                        radius: 10
+                        color: root.manualMode ? theme.manualBg : theme.badgeOkBg
+                        border.color: root.manualMode ? theme.manualBorder : theme.badgeOkBorder
+                        border.width: 1
+
+                        RowLayout {
+                            anchors.fill: parent
+                            anchors.leftMargin: 12
+                            anchors.rightMargin: 12
+                            spacing: 7
+                            SvgIcon {
+                                width: 15
+                                height: 15
+                                iconName: root.manualMode ? "hand" : "check"
+                                color: root.manualMode ? theme.manualText : theme.badgeOkText
+                            }
+                            Text {
+                                Layout.fillWidth: true
+                                text: root.manualMode
+                                      ? "Modo MANUAL · Devolver a auto > 5,0 °C"
+                                      : "Modo AUTOMÁTICO activo"
+                                font.pixelSize: 12
+                                font.bold: true
+                                color: root.manualMode ? theme.manualText : theme.badgeOkText
+                                elide: Text.ElideRight
+                            }
                         }
                     }
 
@@ -182,13 +155,13 @@ Item {
 
                     Item { Layout.fillHeight: true }
 
-                    // Botón Encender/Apagar
+                    // Botón Encender/Apagar (rojo sólido al apagar para equilibrar jerarquía visual)
                     Rectangle {
                         Layout.fillWidth: true
                         implicitHeight: 48
                         radius: 11
-                        color: root.heatingOn ? theme.critBg : theme.pine
-                        border.color: root.heatingOn ? theme.critBorder : theme.pine
+                        color: root.heatingOn ? theme.critRed : theme.pine
+                        border.color: root.heatingOn ? theme.critRed : theme.pine
                         border.width: 1
 
                         Row {
@@ -199,14 +172,16 @@ Item {
                                 width: 16
                                 height: 16
                                 iconName: "heat"
-                                color: root.heatingOn ? theme.critText : "#FFFFFF"
+                                color: "#FFFFFF"
                             }
                             Text {
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: root.heatingOn ? "Apagar calefacción (confirmar)" : "Encender calefacción ahora"
+                                text: root.heatingOn
+                                      ? (root.safeTemp ? "Apagar calefacción" : "Apagar calefacción (confirmar)")
+                                      : "Encender calefacción ahora"
                                 font.pixelSize: 14
                                 font.bold: true
-                                color: root.heatingOn ? theme.critText : "#FFFFFF"
+                                color: "#FFFFFF"
                             }
                         }
 
@@ -328,32 +303,6 @@ Item {
                         chartMode: "emergency"
                         emergHistory: root.tempHistory
                         safeThreshold: 5.0
-                    }
-
-                    RowLayout {
-                        Layout.fillWidth: true
-                        Item { Layout.fillWidth: true }
-                        Rectangle {
-                            implicitHeight: 42
-                            implicitWidth: simUpLbl.implicitWidth + 28
-                            radius: 11
-                            color: theme.badgeOkBg
-                            border.color: theme.badgeOkBorder
-                            border.width: 1
-                            Text {
-                                id: simUpLbl
-                                anchors.centerIn: parent
-                                text: "+ Simular subida (+2,0 °C)"
-                                font.pixelSize: 13
-                                font.bold: true
-                                color: theme.badgeOkText
-                            }
-                            MouseArea {
-                                anchors.fill: parent
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: root.simulateRiseClicked()
-                            }
-                        }
                     }
                 }
             }
